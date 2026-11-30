@@ -2367,19 +2367,60 @@ sub('<script src="assets/kage/clerk-key.js" defer></script>',
     CONTACT_JS + '<script src="assets/kage/clerk-key.js" defer></script>')
 
 # --------------------------------------------------------------- the governor
-# The scene is fill-bound, so pixels are the speed lever — but they are also
-# the sharpness lever, and starving them made the page look soft on every 2x
-# and 3x screen: a canvas capped at 1.0 and stretched over a phone panel is a
-# third of its detail. The cap now sits at 2 (full detail on every common
-# panel), and the governor does the adapting instead. It may not take the
-# scale below .72, so a slow device loses resolution without going mushy.
+# The cap is the one number that trades speed for sharpness, and no single
+# value is right for both a new flagship and a five-year-old phone. So it is a
+# setting: Auto reads the device, Sharp spends everything on detail, Smooth
+# gives resolution back. The choice is stored per device and applied through
+# one setter, so switching never reloads the scene.
+QUALITY_JS = r'''
+/* ========================================== 0b · the quality setting
+   Auto / Sharp / Smooth, remembered per device. The page is fill-bound, so
+   the pixel cap is both the speed lever and the sharpness lever: a phone
+   capped at 1x on a 3x panel looks smeared, and one capped at 3x cannot hold
+   60. Auto reads the device instead of guessing from the pointer alone. */
+var KQ_KEY = 'kage.quality';
+function kqStored() {
+  try {
+    var v = localStorage.getItem(KQ_KEY);
+    return v === 'sharp' || v === 'smooth' ? v : 'auto';
+  } catch (e) { return 'auto'; }
+}
+function kqPlan(mode) {
+  var ratio = devicePixelRatio || 1;
+  var cores = navigator.hardwareConcurrency || 4;
+  var mem   = navigator.deviceMemory || 4;
+  if (mode === 'sharp')  return { cap: Math.min(ratio, 2.5), start: 1, floor: .85 };
+  if (mode === 'smooth') return { cap: Math.min(ratio, LOW ? 1.25 : 1.5), start: .85, floor: .6 };
+  /* auto: the pointer says touch or not; cores and memory say whether that
+     touch device can afford its own panel at native density */
+  var cap = Math.min(ratio, COARSE ? 1.6 : 2);
+  if (COARSE && (cores < 6 || mem <= 4)) cap = Math.min(cap, 1.35);
+  else if (cores >= 8 && mem >= 6) cap = Math.min(ratio, 2);
+  return { cap: cap, start: 1, floor: .72 };
+}
+var KQ_MODE = kqStored();
+var KQ_PLAN = kqPlan(KQ_MODE);
+window.KAGE_QUALITY = {
+  get mode() { return KQ_MODE; },
+  plan: function () { return KQ_PLAN; },
+  set: function (mode) {
+    KQ_MODE = (mode === 'sharp' || mode === 'smooth') ? mode : 'auto';
+    KQ_PLAN = kqPlan(KQ_MODE);
+    try { localStorage.setItem(KQ_KEY, KQ_MODE); } catch (e) {}
+    DPR_CAP = KQ_PLAN.cap;
+    PERF.scale = KQ_PLAN.start;
+    resize();
+    return KQ_MODE;
+  }
+};
+'''
 sub("const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);",
-    "const DPR_CAP      = qn('dpr', 2);")
+    QUALITY_JS + "\nlet DPR_CAP       = qn('dpr', KQ_PLAN.cap);")
 
 sub('''      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
       else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }''',
     '''      const was = PERF.scale;
-      if (avg > .019) PERF.scale = Math.max(.72, PERF.scale * (avg > .042 ? .72 : .88));
+      if (avg > .019) PERF.scale = Math.max(KQ_PLAN.floor, PERF.scale * (avg > .042 ? .72 : .88));
       else if (avg < .0155 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .08);
       /* a step too small to see is still a full target reallocation, and the
          reallocation itself is what the frame after it stalls on */
@@ -3126,6 +3167,101 @@ sub('<script src="assets/kage/clerk-key.js" defer></script>',
 # for the same thing: a frame while the page is moving. Everything below
 # removes work from that frame and nothing from the picture.
 
+# 0 · the quality toggle. Three words in the bar, one key in localStorage,
+# and one setter the engine exposes — no reload, no extra frame cost.
+QUALITY_CSS = '''
+/* ====================================================== quality toggle
+   Auto / Sharp / Smooth, remembered per device. Small on purpose: three
+   words in the bar, no popover, nothing painted per frame. Auto is the
+   default and the only state a visitor who never touches it will see. */
+.nav-q{
+  display:flex; align-items:center; flex:0 0 auto;
+  border:1px solid rgba(223,231,224,.2); border-radius:2px; overflow:hidden;
+  margin-left:clamp(8px,1.2vw,18px);
+}
+.nav-q button{
+  appearance:none; border:0; background:transparent; font:inherit; cursor:pointer;
+  color:rgba(223,231,224,.56); font-size:9px; font-weight:500; letter-spacing:.18em;
+  text-transform:uppercase; padding:7px 9px; line-height:1;
+  transition:color .3s var(--ease), background .3s var(--ease);
+}
+.nav-q button + button{ box-shadow:-1px 0 0 rgba(223,231,224,.14); }
+.nav-q button:hover{ color:var(--bone); }
+.nav-q button[aria-pressed="true"]{ color:var(--bone); background:rgba(223,231,224,.12); }
+@media (max-width:1180px){
+  /* the bar has to hold the links, the pill and the burger at once: take the
+     slack out of the link gaps before anything leaves the frame */
+  .nav-links{ gap:clamp(12px,1.4vw,22px); }
+  .nav-q{ margin-left:8px; }
+  .nav-q button{ padding:7px 7px; font-size:8.5px; letter-spacing:.12em; }
+}
+/* between the phone sheet and a full desktop bar there is one awkward band:
+   four links, the wordmark, the pill, the sign-in and the burger at once.
+   Everything gives a little rather than the bar spilling past the frame. */
+@media (max-width:1040px){
+  .brand-tx b{ font-size:10px; letter-spacing:.14em; }
+  .nav-link{ font-size:9.5px; letter-spacing:.12em; }
+  .nav-q button{ padding:6px 5px; font-size:8px; letter-spacing:.06em; }
+}
+/* the bar runs out of room before the phone does: give the pill the slack,
+   drop the wordmark's second line, and keep the burger out at the edge */
+@media (max-width:900px){
+  .nav-q{ margin-left:auto; }
+  .nav-q button{ padding:7px 6px; font-size:8px; letter-spacing:.08em; }
+  .brand-tx i{ display:none; }
+  .nav-burger{ margin-left:12px; }
+}
+@media (max-width:620px){
+  .brand-tx{ display:none; }
+  .nav-q button{ padding:6px 5px; font-size:7.5px; letter-spacing:.05em; }
+}
+'''
+sub("</style>\n</head>", QUALITY_CSS + "</style>\n</head>")
+
+sub('  <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>',
+    '''  <div class="nav-q" id="navQ" role="group" aria-label="Render quality" data-mode="auto">
+    <button type="button" data-q="auto" aria-pressed="true" data-cursor>Auto</button>
+    <button type="button" data-q="sharp" aria-pressed="false" data-cursor>Sharp</button>
+    <button type="button" data-q="smooth" aria-pressed="false" data-cursor>Smooth</button>
+  </div>
+  <button class="nav-burger" aria-label="Menu" data-cursor><i></i><i></i></button>''')
+
+# The bar is enough of a control surface already, so the toggle is three
+# presses and no menu. The engine applies a change in place; this only paints
+# which of the three is on and writes the choice down.
+QUALITY_UI = '''<script>
+(function () {
+  var group = document.getElementById('navQ');
+  if (!group) return;
+  var buttons = [].slice.call(group.querySelectorAll('button[data-q]'));
+  var KEY = 'kage.quality';
+  function current() {
+    try {
+      var v = localStorage.getItem(KEY);
+      if (v === 'sharp' || v === 'smooth') return v;
+    } catch (e) {}
+    return 'auto';
+  }
+  function paint(mode) {
+    group.setAttribute('data-mode', mode);
+    buttons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-q') === mode ? 'true' : 'false');
+    });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.getAttribute('data-q');
+      paint(mode);
+      if (window.KAGE_QUALITY) window.KAGE_QUALITY.set(mode);
+      else { try { localStorage.setItem(KEY, mode); } catch (e) {} }
+    });
+  });
+  paint(current());
+})();
+</script>'''
+sub('<script src="assets/kage/content.js" defer></script>',
+    '<script src="assets/kage/content.js" defer></script>\n' + QUALITY_UI)
+
 # 1 · no live backdrop blur. The bar's wash sat over the canvas with
 # backdrop-filter: blur(14px), so the compositor re-read and re-blurred the
 # pixels underneath it continuously — the single most expensive effect this
@@ -3205,9 +3341,9 @@ function renderCards(rt) {""")
 sub("    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % 24 === 0) {",
     "    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % (COARSE ? 40 : 24) === 0) {")
 sub("const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };",
-    "/* start a little under full resolution: the first flick is the one the eye\n"
-    "   judges, and the governor needs a couple of seconds to learn the hardware */\n"
-    "const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };")
+    "/* the quality setting seeds the scale: Auto and Sharp open at full size,\n"
+    "   Smooth starts a notch down so its first flick is already easy */\n"
+    "const PERF = { scale: KQ_PLAN.start, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };")
 
 OUT.write_text(s, encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)} — {len(s):,} bytes "

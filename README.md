@@ -26,6 +26,12 @@ Any static server works. Debug query parameters:
 | `?post=0` | Skip bloom and the composite pass |
 | `?detail=0` | Skip the HD detail layer: the court surface, the star dome, the snow range, the snow field on the paving and the lamps on the stair |
 
+The nav carries a **quality toggle** — Auto, Sharp, Smooth — stored per device
+in `localStorage` (`kage.quality`) and applied in place, without a reload. Auto
+reads the device (pointer type, core count, memory, pixel ratio) and picks the
+pixel cap; Sharp keeps the panel's full detail with the governor held at .85;
+Smooth caps the ratio lower and starts at .85 scale for older phones.
+
 ## How the page is built
 
 `index.html` is **generated**. `tools/theme_kage.py` rewrites the canonical
