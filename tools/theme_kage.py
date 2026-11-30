@@ -65,18 +65,23 @@ sub('<span class="brand-tx"><b>KAGE</b><i>HIDDEN REALMS OF KYOTO</i></span>',
 MARK = '''<svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
   <!-- trishul on the finial -->
   <path d="M22 3.4v7.6M19.5 5.2v5.6M24.5 5.2v5.6"
-        stroke="#dfe7e0" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="22" cy="10.9" r="1" fill="#dfe7e0"/>
+        stroke="#dfe7e0" stroke-width="1.35" stroke-linecap="round"/>
+  <circle cx="22" cy="2" r="1.1" fill="#dfe7e0"/>
   <!-- the slate pent, thrown wide past the walls -->
-  <path d="M11.4 11.9h21.2l4.6 5.4H6.8Z" fill="#dfe7e0"/>
+  <path d="M10.4 11.8h23.2l5 5.8H5.4Z" fill="#dfe7e0"/>
+  <path d="M5.4 17.6h33.2" stroke="#dfe7e0" stroke-opacity=".26" stroke-width=".7"/>
   <!-- whitewashed wall behind the deodar frame -->
   <rect x="11.2" y="17.3" width="21.6" height="12.3" fill="#dfe7e0" fill-opacity=".32"/>
   <rect x="10" y="17.7" width="2.6" height="11.9" fill="#dfe7e0"/>
   <rect x="31.4" y="17.7" width="2.6" height="11.9" fill="#dfe7e0"/>
-  <!-- the lit door -->
+  <!-- the carved jali band over the door -->
+  <rect x="17.6" y="18.5" width="8.8" height="2.3" fill="#dfe7e0" fill-opacity=".52"/>
+  <!-- the lit door, split down the middle -->
   <rect x="19.2" y="22.4" width="5.6" height="7.2" fill="#e0231c"/>
-  <!-- the plinth it stands on -->
+  <rect x="21.6" y="22.4" width=".8" height="7.2" fill="#070c10" fill-opacity=".5"/>
+  <!-- the plinth it stands on, in two courses -->
   <rect x="6.6" y="30.2" width="30.8" height="3" fill="#dfe7e0" fill-opacity=".78"/>
+  <rect x="9" y="33.6" width="26" height="1.4" fill="#dfe7e0" fill-opacity=".34"/>
 </svg>'''
 sub('''    <svg viewBox="0 0 44 44" fill="none" aria-hidden="true">
       <circle cx="22" cy="25" r="8.6" fill="#e0231c" fill-opacity=".9"/>
@@ -2030,6 +2035,1084 @@ sub("</body>\n</html>", PORTRAIT_JS + '''<script src="assets/kage/clerk-key.js" 
 <script src="assets/kage/auth.js" defer></script>
 </body>
 </html>''')
+
+# =====================================================================
+# Snowfall, the account menu, the contact card, the mark, and the governor
+# =====================================================================
+
+# ---------------------------------------------------------------- the favicon
+# The tab icon was still the engine's torii: a red disc under two lintels, so
+# the browser said Kyoto while the nav said Bhimakali. The mark's tower is
+# redrawn for sixteen pixels — no trishul arms, no joinery, just the pent, the
+# lit door and the plinth — and the tab, the theme colour and the share card
+# are all set from the same palette.
+sub('''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Ccircle cx='16' cy='17' r='8' fill='%23e0231c'/%3E%3Crect x='4' y='8' width='24' height='2.6' fill='%23dfe7e0'/%3E%3Crect x='7' y='13' width='18' height='2' fill='%23dfe7e0'/%3E%3C/svg%3E">''',
+    '''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23070c10'/%3E%3Cpath d='M16 3.4v5.2M13.9 4.6v4M18.1 4.6v4' stroke='%23dfe7e0' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M6.4 11.2h19.2l3.8 4.4H2.6Z' fill='%23dfe7e0'/%3E%3Crect x='9.4' y='15.6' width='13.2' height='8.4' fill='%23dfe7e0' fill-opacity='.32'/%3E%3Crect x='8.2' y='15.6' width='1.8' height='8.4' fill='%23dfe7e0'/%3E%3Crect x='22' y='15.6' width='1.8' height='8.4' fill='%23dfe7e0'/%3E%3Crect x='13.9' y='16.6' width='4.2' height='1.6' fill='%23dfe7e0' fill-opacity='.55'/%3E%3Crect x='14.3' y='19' width='3.4' height='5' fill='%23e0231c'/%3E%3Crect x='4.6' y='24.4' width='22.8' height='2.6' fill='%23dfe7e0' fill-opacity='.82'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#070c10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ayush Danthta — A Himalayan 3D portfolio">
+<meta property="og:description" content="Designer and developer in Shimla. A five-chapter climb through deodar forest and a slate-roofed temple above the valley, rendered live in WebGL.">''')
+
+# ------------------------------------------------------- the snowfall (3-D)
+# A Himachali winter arrives sideways: fine dry flakes, a slow vertical fall
+# and one long diagonal gust. One Points object with one soft sprite is the
+# whole weather — a single draw call, no lights, no shadows — and the flakes
+# are recycled into a column around the rig so the count is what one screenful
+# needs rather than what filling the valley would cost.
+SNOW = r'''
+/* ====================================================== 6d · the snowfall
+   A Himachali winter arrives sideways: fine dry flakes, a slow vertical fall
+   and one long diagonal gust. One Points object and one soft sprite is the
+   whole weather — one draw call, no lights, no shadows — and the flakes are
+   recycled into a column around the rig, so the count is what one screenful
+   needs rather than what filling the valley would cost. */
+const SNOW_R = 24, SNOW_H = 26;
+function texSnow() {
+  const S = 64, c = cvs(S, S), x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.34, 'rgba(246,251,255,.86)');
+  g.addColorStop(.72, 'rgba(224,238,248,.26)');
+  g.addColorStop(1, 'rgba(208,226,240,0)');
+  x.fillStyle = g;
+  x.beginPath(); x.arc(S / 2, S / 2, S / 2 - .5, 0, TAU); x.fill();
+  /* a cold pinpoint core, so a near flake is a fleck and not a bokeh ball */
+  x.globalCompositeOperation = 'lighter';
+  x.fillStyle = 'rgba(255,255,255,.8)';
+  x.beginPath(); x.arc(S / 2, S / 2, S * .05, 0, TAU); x.fill();
+  x.globalCompositeOperation = 'source-over';
+  return c;
+}
+function buildSnow() {
+  const N = LOW ? 420 : 900;
+  const pos = new Float32Array(N * 3), siz = new Float32Array(N), alp = new Float32Array(N);
+  const list = [], rnd = mulberry32(1207);
+  for (let i = 0; i < N; i++) {
+    const a = rnd() * TAU, r = Math.sqrt(rnd()) * SNOW_R;
+    pos[i * 3]     = camera.position.x + Math.cos(a) * r;
+    pos[i * 3 + 1] = rnd() * SNOW_H;
+    pos[i * 3 + 2] = camera.position.z + Math.sin(a) * r;
+    siz[i] = .85 + rnd() * 1.35;
+    alp[i] = .32 + rnd() * .46;
+    list.push({ fall: .55 + rnd() * 1.05, sway: .28 + rnd() * .82, ph: rnd() * TAU, amp: .22 + rnd() * .62 });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aS', new THREE.BufferAttribute(siz, 1));
+  g.setAttribute('aA', new THREE.BufferAttribute(alp, 1));
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: { uTex: { value: tx(texSnow()) }, uPx: { value: vpH() * renderer.getPixelRatio() } },
+    transparent: true, depthWrite: false, depthTest: true, fog: false,
+    blending: THREE.NormalBlending,
+    vertexShader:
+      'attribute float aS; attribute float aA;\n' +
+      'uniform float uPx; varying float vA;\n' +
+      'void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);\n' +
+      ' float d = max(-mv.z, .35);\n' +
+      ' gl_PointSize = clamp(uPx * .055 * aS / d, 1.0, 26.0);\n' +
+      /* nothing pops in at the lens, and the far flakes dissolve instead of
+         ending in a visible wall at the edge of the column */
+      ' vA = aA * smoothstep(1.2, 5.0, d) * (1.0 - smoothstep(30.0, 54.0, d));\n' +
+      ' gl_Position = projectionMatrix * mv; }',
+    fragmentShader:
+      'uniform sampler2D uTex; varying float vA;\n' +
+      'void main(){ if (vA <= .004) discard;\n' +
+      ' vec4 t = texture2D(uTex, gl_PointCoord);\n' +
+      ' gl_FragColor = vec4(t.rgb, t.a * vA); }'
+  }));
+  pts.frustumCulled = false; pts.renderOrder = 8;
+  pts.layers.set(1);            /* the weather is in front of the lens, not in the water */
+  scene.add(pts);
+  WORLD.snow = { mesh: pts, list: list, pos: pos };
+}
+function updateSnow(dt) {
+  const SN = WORLD.snow; if (!SN) return;
+  const p = SN.pos, L = SN.list;
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  /* one low-frequency gust for the whole storm, so the flakes lean together */
+  const gust = Math.sin(clock * .17) * .34 + Math.sin(clock * .07 + 1.3) * .22;
+  for (let i = 0; i < L.length; i++) {
+    const s = L[i];
+    let y = p[i * 3 + 1] - s.fall * dt;
+    let x = p[i * 3] + (Math.sin(clock * s.sway + s.ph) * s.amp + gust) * dt;
+    let z = p[i * 3 + 2] + Math.cos(clock * s.sway * .78 + s.ph) * s.amp * .55 * dt;
+    if (y < cy - 8) {
+      y = cy + SNOW_H - 6;
+      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * SNOW_R;
+      x = cx + Math.cos(a) * r; z = cz + Math.sin(a) * r;
+    }
+    if (x - cx > SNOW_R) x -= 2 * SNOW_R; else if (x - cx < -SNOW_R) x += 2 * SNOW_R;
+    if (z - cz > SNOW_R) z -= 2 * SNOW_R; else if (z - cz < -SNOW_R) z += 2 * SNOW_R;
+    p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z;
+  }
+  SN.mesh.geometry.attributes.position.needsUpdate = true;
+}
+'''
+
+sub("const LEAF_F = new THREE.Vector3();\nfunction updateLeaves(dt) {",
+    "const LEAF_F = new THREE.Vector3();\n" + SNOW + "\nfunction updateLeaves(dt) {")
+
+sub("  updateLeaves(dt);\n  updateWisps(dt);",
+    "  updateSnow(dt);\n  updateLeaves(dt);\n  updateWisps(dt);")
+
+sub("  ['Raising the mist', () => { buildAtmosphere(); buildLeafFall(); buildWisps(); }],",
+    "  ['Raising the mist', () => { buildAtmosphere(); buildLeafFall(); buildWisps(); buildSnow(); }],")
+
+# the flakes are sized in pixels, so a resize has to tell them the new height
+sub("  if (WISP.mesh) WISP.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();",
+    "  if (WISP.mesh) WISP.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();\n"
+    "  if (WORLD.snow) WORLD.snow.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();")
+
+# ------------------------------------------------------------ the account menu
+# The Admin link sat inline in the nav, and the 1080 px rule hid it outright,
+# so on a phone — where the register is the only reason to sign in — it was
+# unreachable. It now lives inside the avatar's menu at every width.
+sub('''  <div class="nav-auth" id="navAuth">
+    <button class="nav-signin" id="clerkSignIn" type="button" data-cursor>Sign in</button>
+    <a class="nav-admin" id="clerkAdmin" href="admin.html" hidden data-cursor>Admin</a>
+    <button class="nav-user" id="clerkUser" type="button" hidden data-cursor aria-label="Account">
+      <img id="clerkAvatar" alt="" width="27" height="27" decoding="async"><b id="clerkName"></b>
+    </button>
+  </div>''',
+    '''  <div class="nav-auth" id="navAuth">
+    <button class="nav-signin" id="clerkSignIn" type="button" data-cursor>Sign in</button>
+    <div class="acct" id="acct">
+      <button class="nav-user" id="clerkUser" type="button" hidden data-cursor
+              aria-label="Account" aria-haspopup="menu" aria-expanded="false" aria-controls="acctMenu">
+        <img id="clerkAvatar" alt="" width="27" height="27" decoding="async"><b id="clerkName"></b>
+        <i class="acct-caret" aria-hidden="true"></i>
+      </button>
+      <div class="acct-menu" id="acctMenu" role="menu" aria-label="Account" hidden>
+        <p class="acct-mail"><b id="acctMail"></b></p>
+        <a class="acct-item nav-admin" id="clerkAdmin" href="admin.html" role="menuitem" hidden data-cursor>Admin dashboard</a>
+        <button class="acct-item" id="acctProfile" type="button" role="menuitem" data-cursor>Account settings</button>
+        <button class="acct-item acct-out" id="acctSignOut" type="button" role="menuitem" data-cursor>Sign out</button>
+      </div>
+    </div>
+  </div>''')
+
+sub("@media (max-width:1080px){ .nav-user b{ display:none; } .nav-admin{ display:none; } }",
+    "@media (max-width:1080px){ .nav-user b{ display:none; } }")
+
+ACCT_CSS = '''
+/* ======================================================== account menu
+   One menu behind the avatar, so the register is reachable at every width.
+   Positioned under the button on a pointer, and pinned under the bar as a
+   sheet on a phone, where there is no room to hang it off the control. */
+.acct{ position:relative; display:flex; align-items:center; }
+.acct-caret{
+  width:0; height:0; margin-left:3px;
+  border-left:3.4px solid transparent; border-right:3.4px solid transparent;
+  border-top:4.2px solid rgba(223,231,224,.55);
+  transition:transform .3s var(--ease);
+}
+.acct.open .acct-caret{ transform:rotate(180deg); }
+.acct-menu{
+  position:absolute; top:calc(100% + 12px); right:0; z-index:60;
+  min-width:214px; padding:6px;
+  border:1px solid rgba(223,231,224,.18); background:rgba(5,9,12,.97);
+  box-shadow:0 24px 52px rgba(0,0,0,.66);
+}
+.acct-menu[hidden]{ display:none !important; }
+.acct-mail{
+  margin:0 0 4px; padding:9px 11px 10px; max-width:236px; overflow:hidden;
+  font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+  border-bottom:1px solid rgba(223,231,224,.10); text-overflow:ellipsis; white-space:nowrap;
+}
+.acct-mail b{ display:block; margin-top:3px; font-size:11px; font-weight:500;
+  letter-spacing:.03em; text-transform:none; color:#aab4ad; }
+.acct-item{
+  display:block; width:100%; padding:10px 11px; border:0;
+  font:inherit; font-size:9.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--bone); background:transparent; text-align:left; text-decoration:none; cursor:pointer;
+  transition:background .25s var(--ease), color .25s var(--ease), padding-left .25s var(--ease);
+}
+.acct-item:hover{ background:rgba(223,231,224,.07); padding-left:15px; }
+/* the register keeps the warm accent it had in the nav: it is the one item in
+   this menu that is not about the account itself */
+.acct-menu .nav-admin{
+  display:block; padding:10px 11px; border-bottom:0; color:#e9b48a;
+  letter-spacing:.2em; font-size:9.5px;
+}
+.acct-menu .nav-admin:hover{ color:#ffd2ab; background:rgba(233,180,138,.10); }
+.acct-out{ color:#c3a79c; }
+@media (max-width:560px){
+  .acct-menu{ position:fixed; top:calc(var(--nav-h) + 8px); right:12px; left:12px; min-width:0; }
+}
+'''
+
+# ------------------------------------------------------- the contact card
+# "Start a project" went straight to a mail client, which is the slowest of
+# the three ways to reach him and the only one the page named. Tapping it now
+# opens the card: WhatsApp first with the number in view, then the call and
+# the address. The link still carries a working mailto, so no-JS is unchanged.
+sub('''  <a class="cta" href="mailto:ayushdanthta@gmail.com?subject=Project%20enquiry" data-rv="fade" data-cursor>
+    <i></i><span>Start a project</span>
+    <svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="#dfe7e0" stroke-width="1.3"/></svg>
+  </a>''',
+    '''  <a class="cta" id="startProject" href="mailto:ayushdanthta@gmail.com?subject=Project%20enquiry" data-rv="fade" data-cursor>
+    <i></i><span>Start a project</span>
+    <svg viewBox="0 0 14 14" fill="none" width="13" height="13"><path d="M3 11 11 3M5 3h6v6" stroke="#dfe7e0" stroke-width="1.3"/></svg>
+  </a>
+
+  <div class="contact-sheet" id="contactSheet" hidden>
+    <div class="cs-scrim" data-close></div>
+    <div class="cs-card" role="dialog" aria-modal="true" aria-labelledby="csTitle">
+      <button class="cs-close" type="button" aria-label="Close contact card" data-close>&times;</button>
+      <span class="k dv">Start a project</span>
+      <h3 id="csTitle">Tell me what you are building.</h3>
+      <p>WhatsApp is the fastest way to reach me — usually the same day.
+        Calls welcome between 10:00 and 19:00 IST.</p>
+      <a class="cs-row cs-wa"
+         href="https://wa.me/918353011030?text=Hi%20Ayush%2C%20I%27d%20like%20to%20start%20a%20project."
+         target="_blank" rel="noopener noreferrer" data-cursor>
+        <b>WhatsApp</b><span>+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="tel:+918353011030" data-cursor>
+        <b>Call</b><span>+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="mailto:ayushdanthta@gmail.com?subject=Project%20enquiry" data-cursor>
+        <b>Email</b><span>ayushdanthta@gmail.com</span>
+      </a>
+    </div>
+  </div>''')
+
+# the footer's WhatsApp link named the service but not the number
+sub('<li><a href="https://wa.me/918353011030" target="_blank" rel="noopener noreferrer" data-cursor>WhatsApp</a></li>',
+    '<li><a href="https://wa.me/918353011030" target="_blank" rel="noopener noreferrer" data-cursor>WhatsApp · 83530 11030</a></li>')
+
+CONTACT_CSS = '''
+/* =================================================== start-a-project card
+   A small sheet rather than a mail client: WhatsApp, the number, and one
+   line of expectation. Ink and bone, the same as the nav. */
+.contact-sheet{
+  position:fixed; inset:0; z-index:120; display:flex;
+  align-items:center; justify-content:center; padding:24px;
+}
+.contact-sheet[hidden]{ display:none !important; }
+html.sheet-open, html.sheet-open body{ overflow:hidden; }
+.cs-scrim{ position:absolute; inset:0; background:rgba(3,6,9,.78); }
+.cs-card{
+  position:relative; width:min(100%,424px); padding:clamp(26px,4vw,40px);
+  background:linear-gradient(180deg, rgba(12,18,22,.99), rgba(6,10,13,.99));
+  border:1px solid rgba(223,231,224,.18); box-shadow:0 40px 90px rgba(0,0,0,.72);
+}
+.cs-card .k{ display:block; font-size:9.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--muted); }
+.cs-card h3{ margin:14px 0 0; font-size:clamp(22px,2.6vw,30px); font-weight:400; line-height:1.18; letter-spacing:-.01em; }
+.cs-card p{ margin:12px 0 22px; font-size:13px; line-height:1.6; color:#a9b4ad; }
+.cs-row{
+  display:flex; align-items:baseline; justify-content:space-between; gap:14px;
+  padding:13px 0; border-top:1px solid rgba(223,231,224,.12);
+  color:var(--bone); text-decoration:none;
+  transition:color .25s var(--ease), padding-left .25s var(--ease);
+}
+.cs-row:hover{ color:#fff; padding-left:7px; }
+.cs-row b{ font-size:9.5px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.cs-row span{ font-size:13px; letter-spacing:.02em; }
+.cs-row.cs-wa{ border-top-color:rgba(120,220,160,.30); }
+.cs-row.cs-wa b{ color:#8fd6a8; }
+.cs-close{
+  position:absolute; top:8px; right:8px; width:34px; height:34px; border:0;
+  background:transparent; color:var(--muted); font-size:20px; line-height:1; cursor:pointer;
+}
+.cs-close:hover{ color:var(--bone); }
+'''
+
+sub("</style>\n</head>", ACCT_CSS + CONTACT_CSS + '''
+/* The browser's selection colour, in the page's own accent. */
+::selection{ background:#e9b48a; color:#070c10; }
+''' + "</style>\n</head>")
+
+CONTACT_JS = '''<script>
+/* The card behind "Start a project": WhatsApp first, the number in view.
+   Focus is trapped while it is open, and the trigger takes it back on close,
+   so a keyboard user is never dropped at the top of the page. */
+(function () {
+  var cta = document.getElementById('startProject');
+  var sheet = document.getElementById('contactSheet');
+  if (!cta || !sheet) return;
+  var last = null;
+  function open(e) {
+    if (e) e.preventDefault();
+    last = document.activeElement;
+    sheet.hidden = false;
+    document.documentElement.classList.add('sheet-open');
+    var first = sheet.querySelector('.cs-wa');
+    if (first) first.focus();
+  }
+  function close() {
+    sheet.hidden = true;
+    document.documentElement.classList.remove('sheet-open');
+    if (last && last.focus) last.focus();
+  }
+  cta.addEventListener('click', open);
+  sheet.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) close();
+  });
+  addEventListener('keydown', function (e) {
+    if (sheet.hidden) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = sheet.querySelectorAll('a[href], button');
+    if (!f.length) return;
+    var first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  });
+})();
+</script>
+'''
+
+sub('<script src="assets/kage/clerk-key.js" defer></script>',
+    CONTACT_JS + '<script src="assets/kage/clerk-key.js" defer></script>')
+
+# --------------------------------------------------------------- the governor
+# The scene is fill-bound, so the only honest speed lever is pixels. The cap
+# came down from 1.8 to 1.55 (1.2 on the low path): a fifth of the fragments
+# at the same layout, and nothing at this palette is sharp enough to miss it.
+# The governor also reacts sooner — 19 ms is already a dropped frame at 120 Hz
+# and a visible hitch at 60 — and gives resolution back more slowly.
+sub("const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);",
+    "const DPR_CAP      = qn('dpr', LOW ? 1.2 : 1.55);")
+
+sub('''      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
+      else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }''',
+    '''      const was = PERF.scale;
+      if (avg > .019) PERF.scale = Math.max(.5, PERF.scale * (avg > .042 ? .62 : .82));
+      else if (avg < .0125 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .06);
+      /* a step too small to see is still a full target reallocation, and the
+         reallocation itself is what the frame after it stalls on */
+      if (Math.abs(PERF.scale - was) > .01) resize();''')
+
+# one bloom level fewer on the low path: the last one covers eight pixels
+sub('''  let lw = Math.max(2, w >> 1), lh = Math.max(2, h >> 1);
+  const N = 4;''',
+    '''  let lw = Math.max(2, w >> 1), lh = Math.max(2, h >> 1);
+  const N = LOW ? 3 : 4;''')
+
+# =====================================================================
+# HD environment — the court, the sky, the winter on the roofs
+# ---------------------------------------------------------------------
+# The page already had a floor, a sky, a ridge, haze, embers, rain and ripples.
+# What it did not have was *scale and material* at walking distance: the court
+# was four 7 m slabs of noise per tile, the sky's stars were baked into a 512 px
+# gradient, and the temple had no weather lying on it.
+#
+# Everything below respects one rule: detail arrives through merged geometry,
+# instancing and textures the existing materials already sample. Six draw calls
+# in total for the whole block (stars, frost sheet, two ranges, lamps, flames,
+# icicles), and each of those is one buffer.
+#
+# `?detail=0` turns the whole layer off, so a slow phone can still get the
+# original page back without a rebuild.
+HD_JS = r'''
+/* ============================================== 5b · the court, at scale
+   Dressed slate flagstones at true size: quarried flags with moss packed in
+   the joints, deodar needles swept up against them and a wet sheen where the
+   water still stands. One albedo, one normal and one roughness map — the same
+   three the floor material already samples — so none of this costs a draw
+   call.
+
+   The macro field is drawn at 256 and upscaled once. A 1024 fbm field is a
+   two-hundred-millisecond stall on a mid-range phone; at the distance this
+   court is seen, the difference is invisible and the stall is not. */
+function texCourtHD() {
+  const W = LOW ? 640 : 1024;
+  const c = cvs(W, W), x = c.getContext('2d');
+  const rnd = mulberry32(1901), n = noise2D(1901);
+  const COLS = 3, ROWS = 4, CW = W / COLS, CH = W / ROWS;
+  const gap = Math.max(2.5, W * .0055);
+
+  x.fillStyle = '#080d10'; x.fillRect(0, 0, W, W);
+
+  /* ---- the flags: corners jittered so no two courses line up ---------- */
+  for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+    const j = () => (rnd() - .5) * W * .012;
+    const x0 = k * CW + gap, x1 = (k + 1) * CW - gap;
+    const y0 = r * CH + gap, y1 = (r + 1) * CH - gap;
+    const pts = [[x0 + j(), y0 + j()], [x1 + j(), y0 + j()],
+                 [x1 + j(), y1 + j()], [x0 + j(), y1 + j()]];
+    x.beginPath();
+    pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
+    x.closePath();
+    x.save(); x.clip();
+
+    /* each flag is a different quarry cut: warm grey, cold grey, ochre */
+    const tone = .72 + rnd() * .46;
+    const warm = rnd() * .10;
+    const g = x.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, hex(44 * tone + 18 * warm, 52 * tone + 12 * warm, 56 * tone));
+    g.addColorStop(.55, hex(31 * tone, 38 * tone, 43 * tone));
+    g.addColorStop(1, hex(19 * tone, 25 * tone, 29 * tone));
+    x.fillStyle = g; x.fillRect(x0 - 4, y0 - 4, CW + 8, CH + 8);
+
+    /* the chisel: short parallel tool marks across the face */
+    x.strokeStyle = 'rgba(190,206,210,.035)';
+    for (let s = 0; s < 26; s++) {
+      const sx = x0 + rnd() * CW, sy = y0 + rnd() * CH, len = 8 + rnd() * 26;
+      x.lineWidth = .6 + rnd() * .9;
+      x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + len, sy + (rnd() - .5) * 5); x.stroke();
+    }
+    /* a chipped corner or three */
+    x.fillStyle = 'rgba(6,10,13,.42)';
+    for (let s = 0; s < 3; s++) {
+      const sx = x0 + (rnd() > .5 ? 0 : CW) , sy = y0 + rnd() * CH;
+      x.beginPath(); x.arc(sx, sy, 4 + rnd() * 11, 0, TAU); x.fill();
+    }
+    x.restore();
+  }
+
+  /* ---- the bedding joints: dark, damp, moss in the shadow ------------ */
+  x.strokeStyle = 'rgba(4,7,9,.86)'; x.lineWidth = gap * 2.1;
+  for (let k = 1; k < COLS; k++) {
+    x.beginPath(); x.moveTo(k * CW, 0); x.lineTo(k * CW, W); x.stroke();
+  }
+  for (let r = 1; r < ROWS; r++) {
+    x.beginPath(); x.moveTo(0, r * CH); x.lineTo(W, r * CH); x.stroke();
+  }
+  x.globalCompositeOperation = 'source-atop';
+  const mossCols = ['rgba(58,84,46,.30)', 'rgba(44,68,40,.34)', 'rgba(92,96,52,.20)'];
+  for (let i = 0; i < 240; i++) {
+    const onCol = rnd() > .5;
+    const jx = onCol ? Math.floor(rnd() * (COLS - 1)) * CW + CW * rnd() * .04
+                     : rnd() * W;
+    const jy = onCol ? rnd() * W
+                     : Math.floor(rnd() * (ROWS - 1)) * CH + CH * rnd() * .04;
+    const rad = 6 + rnd() * 34;
+    const g = x.createRadialGradient(jx, jy, 0, jx, jy, rad);
+    g.addColorStop(0, mossCols[i % 3]);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(jx, jy, rad, 0, TAU); x.fill();
+  }
+  /* ---- needle litter: swept into the joints, a few loose on the flags -- */
+  for (let i = 0; i < 2600; i++) {
+    const nearJoint = rnd() > .32;
+    let px, py;
+    if (nearJoint) {
+      if (rnd() > .5) { px = Math.floor(rnd() * (COLS + 1)) * CW + (rnd() - .5) * 26; py = rnd() * W; }
+      else { px = rnd() * W; py = Math.floor(rnd() * (ROWS + 1)) * CH + (rnd() - .5) * 26; }
+    } else { px = rnd() * W; py = rnd() * W; }
+    const a = (rnd() - .5) * .9, len = 5 + rnd() * 13;
+    const tone = rnd();
+    x.strokeStyle = tone > .55
+      ? 'rgba(' + (96 + rnd() * 40 | 0) + ',' + (74 + rnd() * 26 | 0) + ',' + (44 + rnd() * 18 | 0) + ',' + (.18 + rnd() * .34) + ')'
+      : 'rgba(' + (56 + rnd() * 24 | 0) + ',' + (46 + rnd() * 18 | 0) + ',' + (30 + rnd() * 14 | 0) + ',' + (.22 + rnd() * .32) + ')';
+    x.lineWidth = .7 + rnd() * 1.3; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(px, py);
+    x.quadraticCurveTo(px + Math.cos(a) * len * .5, py + Math.sin(a) * len * .5 + 2,
+                       px + Math.cos(a) * len, py + Math.sin(a) * len);
+    x.stroke();
+  }
+  x.globalCompositeOperation = 'source-over';
+
+  /* ---- the macro field, once, over everything ------------------------- */
+  x.globalCompositeOperation = 'overlay'; x.globalAlpha = .46;
+  x.drawImage(fbmCanvas(256, 256, 1901, 4, 3, 1), 0, 0, W, W);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+
+  /* ---- height: joints recessed, flags domed, moss standing up --------- */
+  const HW = LOW ? 320 : 512;
+  const h = cvs(HW, HW), hx = h.getContext('2d');
+  hx.fillStyle = '#8e8e8e'; hx.fillRect(0, 0, HW, HW);
+  hx.globalAlpha = .5; hx.drawImage(fbmCanvas(160, 160, 1913, 4, 5, 1.2), 0, 0, HW, HW);
+  hx.globalAlpha = 1;
+  hx.strokeStyle = '#3a3a3a'; hx.lineWidth = Math.max(3, HW * .012);
+  for (let k = 1; k < COLS; k++) { hx.beginPath(); hx.moveTo(k * HW / COLS, 0); hx.lineTo(k * HW / COLS, HW); hx.stroke(); }
+  for (let r = 1; r < ROWS; r++) { hx.beginPath(); hx.moveTo(0, r * HW / ROWS); hx.lineTo(HW, r * HW / ROWS); hx.stroke(); }
+  /* moss: a soft rise along the joints, so grazing light finds it */
+  hx.globalAlpha = .22; hx.fillStyle = '#d8d8d8';
+  for (let i = 0; i < 140; i++) {
+    hx.beginPath(); hx.arc(rnd() * HW, rnd() * HW, 4 + rnd() * 18, 0, TAU); hx.fill();
+  }
+  hx.globalAlpha = 1;
+
+  /* ---- roughness: wet flags are smooth, dry moss and joints are not --- */
+  const r = cvs(256, 256), rx = r.getContext('2d');
+  rx.fillStyle = '#7a7a7a'; rx.fillRect(0, 0, 256, 256);
+  rx.globalCompositeOperation = 'lighten'; rx.globalAlpha = .9;
+  rx.drawImage(fbmCanvas(128, 128, 1917, 4, 3, 1.4), 0, 0, 256, 256);
+  rx.globalCompositeOperation = 'source-over'; rx.globalAlpha = 1;
+  rx.strokeStyle = 'rgba(20,20,20,.55)'; rx.lineWidth = 5;
+  for (let k = 1; k < COLS; k++) { rx.beginPath(); rx.moveTo(k * 256 / COLS, 0); rx.lineTo(k * 256 / COLS, 256); rx.stroke(); }
+  for (let j = 1; j < ROWS; j++) { rx.beginPath(); rx.moveTo(0, j * 256 / ROWS); rx.lineTo(256, j * 256 / ROWS); rx.stroke(); }
+
+  return { map: c, normal: normalFromHeight(h, 2.1), rough: r };
+}
+
+/* ================================================== 5c · the snow field
+   Patches of old snow over the paving — not a blanket. The alpha comes out of
+   one fbm field, so the sheet has soft edges and a few bare islands without a
+   mask texture per patch. */
+function texFrost() {
+  const S = LOW ? 192 : 320;
+  const c = cvs(S, S), x = c.getContext('2d');
+  const img = x.createImageData(S, S), d = img.data, n = noise2D(3301);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const u = i / S, v = j / S;
+    const k = fbm(n, u * 3.4, v * 3.4, 4, 2.2, .55) * .5 + .5;
+    const k2 = fbm(n, u * 11 + 3.1, v * 11, 3, 2.2, .5) * .5 + .5;
+    const t = Math.max(0, (k * .72 + k2 * .28) * 1.85 - .62);
+    const o = (j * S + i) * 4;
+    d[o] = 226 + t * 22; d[o + 1] = 235 + t * 16; d[o + 2] = 243 + t * 10;
+    d[o + 3] = Math.min(226, Math.pow(t, 1.35) * 300);
+  }
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+/* =============================================== 5d · the Dhauladhar
+   The engine's ridge is the wooded near crest. Behind it the page now carries
+   the snow range: a hard crest, gullies cut down the face, and a snow line
+   that meets the haze. Two layers, two seeds, four draw calls' worth of nothing
+   — each is one alpha plane. */
+function texSnowRange(seed) {
+  const W = 1536, H = 384, c = cvs(W, H), x = c.getContext('2d');
+  const n = noise2D(seed), rnd = mulberry32(seed);
+  const crest = [];
+  for (let i = 0; i <= W; i += 3) {
+    const t = i / W;
+    const k = fbm(n, t * 3.2, .5, 5, 2.15, .5) * .5 + .5;
+    const k2 = fbm(n, t * 12.5, 2.3, 3, 2.2, .5) * .5 + .5;
+    crest.push([i, H * .16 + (1 - k) * H * .50 + (1 - k2) * H * .11]);
+  }
+  const body = () => {
+    x.beginPath(); x.moveTo(0, H);
+    crest.forEach(p => x.lineTo(p[0], p[1]));
+    x.lineTo(W, H); x.closePath();
+  };
+  body();
+  const g = x.createLinearGradient(0, H * .1, 0, H);
+  g.addColorStop(0, 'rgba(26,36,46,.97)');
+  g.addColorStop(.45, 'rgba(15,24,33,.95)');
+  g.addColorStop(.80, 'rgba(10,17,24,.72)');
+  g.addColorStop(1, 'rgba(8,13,19,0)');
+  x.fillStyle = g; x.fill();
+
+  x.save(); body(); x.clip();
+  /* snow: a band that follows the crest down, ragged at its lower edge */
+  for (let pass = 0; pass < 3; pass++) {
+    x.beginPath();
+    crest.forEach((p, i) => {
+      const depth = H * (.10 + pass * .07);
+      const ragged = (fbm(n, p[0] / W * 26, pass * 4.7, 4, 2.2, .5) * .5 + .5) * H * .16;
+      i ? x.lineTo(p[0], p[1] + depth + ragged) : x.moveTo(p[0], p[1] + depth + ragged);
+    });
+    /* back up along the crest itself */
+    for (let i = crest.length - 1; i >= 0; i--) x.lineTo(crest[i][0], crest[i][1] - 1);
+    x.closePath();
+    x.fillStyle = 'rgba(' + (150 + pass * 16 | 0) + ',' + (170 + pass * 14 | 0) + ',' + (188 + pass * 10 | 0) + ',' + (.34 - pass * .09) + ')';
+    x.fill();
+  }
+  /* gullies: dark fingers running down out of the snow */
+  for (let i = 0; i < 90; i++) {
+    const ci = (rnd() * (crest.length - 1)) | 0;
+    const px = crest[ci][0], py = crest[ci][1];
+    const len = H * (.12 + rnd() * .34);
+    x.beginPath(); x.moveTo(px, py);
+    x.lineTo(px + (rnd() - .5) * 26, py + len);
+    x.strokeStyle = 'rgba(7,12,18,' + (.20 + rnd() * .40) + ')';
+    x.lineWidth = 1 + rnd() * 4; x.stroke();
+  }
+  /* the far face goes to haze, so the range sits behind the near ridge */
+  const hz = x.createLinearGradient(0, H * .45, 0, H);
+  hz.addColorStop(0, 'rgba(34,52,66,0)'); hz.addColorStop(1, 'rgba(46,66,80,.34)');
+  x.fillStyle = hz; x.fillRect(0, H * .4, W, H * .6);
+  x.restore();
+  return c;
+}
+
+/* =================================================== 5e · the real stars
+   The sky texture has stars baked at 512 px across a 360 m plane, which is a
+   smear by the time it reaches the lens. These are points on a dome: one
+   buffer, one sprite, a twinkle in the vertex shader, no lights. */
+function texStar() {
+  const S = 32, c = cvs(S, S), x = c.getContext('2d');
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(.22, 'rgba(238,246,255,.92)');
+  g.addColorStop(.55, 'rgba(196,216,236,.22)');
+  g.addColorStop(1, 'rgba(180,204,228,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, TAU); x.fill();
+  return c;
+}
+function buildStars() {
+  if (!WANT_HD) return;
+  const N = LOW ? 380 : 1050;
+  const pos = new Float32Array(N * 3), siz = new Float32Array(N), ph = new Float32Array(N);
+  const rnd = mulberry32(77), R = 150;
+  for (let i = 0; i < N; i++) {
+    const az = rnd() * TAU;
+    const el = .10 + Math.pow(rnd(), .70) * 1.30;      /* 6° → 80° */
+    const ce = Math.cos(el);
+    pos[i * 3]     = Math.cos(az) * ce * R;
+    pos[i * 3 + 1] = Math.sin(el) * R + 4;
+    pos[i * 3 + 2] = Math.sin(az) * ce * R - 30;
+    siz[i] = .55 + rnd() * rnd() * 2.4;
+    ph[i] = rnd() * TAU;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aS', new THREE.BufferAttribute(siz, 1));
+  g.setAttribute('aP', new THREE.BufferAttribute(ph, 1));
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: { uT: WORLD.uT, uPx: { value: vpH() * renderer.getPixelRatio() },
+                uTex: { value: tx(texStar()) } },
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    /* depthTest stays on: the dome sits behind the sky plane (which writes no
+       depth) but must still be hidden by the temple and the ridge */
+    depthTest: true, fog: false,
+    vertexShader:
+      'attribute float aS; attribute float aP; uniform float uT; uniform float uPx;\n' +
+      'varying float vA; varying float vT;\n' +
+      'void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);\n' +
+      ' float d = max(-mv.z, 1.0);\n' +
+      ' vT = .58 + .42 * sin(uT * (.55 + aP * .5) + aP * 11.0);\n' +
+      ' vA = smoothstep(.0, .10, position.y + 20.0);\n' +
+      ' gl_PointSize = clamp(uPx * .0016 * aS * 60.0 / d, .9, 2.6);\n' +
+      ' gl_Position = projectionMatrix * mv; }',
+    fragmentShader:
+      'uniform sampler2D uTex; varying float vA; varying float vT;\n' +
+      'void main(){ vec4 t = texture2D(uTex, gl_PointCoord);\n' +
+      ' gl_FragColor = vec4(vec3(.86,.92,1.0) * t.rgb, t.a * vA * vT * .9); }'
+  }));
+  pts.frustumCulled = false; pts.renderOrder = 0;
+  pts.layers.set(1);           /* weather/sky layer: never in the plan mirror */
+  scene.add(pts);
+  WORLD.stars = pts;
+}
+
+/* ================================================== 5f · snow on the court
+   A single sheet of old snow lying over the paving, its alpha drawn once. */
+function buildSnowField() {
+  if (!WANT_HD) return;
+  const mat = new THREE.MeshStandardMaterial({
+    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 8 }),
+    transparent: true, depthWrite: false, roughness: .82, metalness: 0,
+    color: 0xdfe9ee, opacity: .62
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(0, .018, -18);
+  m.renderOrder = 1; m.receiveShadow = false;
+  scene.add(m); WORLD.snowField = m;
+}
+
+/* ============================================== 5g · the snow range behind
+   Two alpha planes, far past the deodar belt: the Dhauladhar the valley is
+   named against. Fog off, because at a hundred metres FogExp2 returns a range
+   as an empty band of the fog colour — the same mistake the near ridge made. */
+function buildSnowRange() {
+  if (!WANT_HD) return;
+  WORLD.ranges = [];
+  [[-104, 20, 300, 66, 0, 1401, .92],
+   [-97, 12, 232, 44, 34, 1409, .80]].forEach((r, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r[2], r[3]),
+      new THREE.MeshBasicMaterial({
+        map: tx(texSnowRange(r[5]), { wrap: THREE.ClampToEdgeWrapping }),
+        transparent: true, depthWrite: false, fog: false, toneMapped: false,
+        color: i ? 0xa8bccb : 0xffffff, opacity: r[6]
+      }));
+    m.position.set(r[4], r[1], r[0]); m.renderOrder = 1;
+    m.layers.set(1);            /* the range is weather, not water */
+    scene.add(m); WORLD.ranges.push(m);
+  });
+}
+
+/* ================================================ 5h · the lamps on the stair
+   The approach is lit by nothing the camera can see: the lantern panes sit far
+   up the flight and the gate has its own two. A row of brass diyas down both
+   cheeks gives the climb a warm edge and, more importantly, a scale — a lamp
+   is the only object on this stair whose size the eye already knows.
+
+   One instanced cup buffer and one points buffer for the flames. No lights. */
+function buildDiyas() {
+  if (!WANT_HD) return;
+  const spots = [];
+  for (let i = 0; i < STEPS; i += 3) {
+    const y = (i + 1) * (PODIUM / STEPS) + .58;
+    const z = STAIR_Z0 - (i + .5) * STAIR_RUN;
+    const w = STAIR_W + (STEPS - i) * .052;
+    [-1, 1].forEach(s => spots.push([s * (w / 2 + .45), y, z]));
+  }
+  /* and the last six along the terrace edge, where the flight arrives */
+  for (let k = 0; k < 6; k++)
+    spots.push([-3.0 + k * 1.2, PODIUM + .40, STAIR_Z0 - STEPS * STAIR_RUN + .55]);
+
+  const brass = new THREE.MeshStandardMaterial({
+    color: 0x8a6a2c, roughness: .38, metalness: .78,
+    emissive: 0x3a1c04, emissiveIntensity: .55
+  });
+  const cup = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.11, .075, .085, 10), brass, spots.length);
+  const dummy = new THREE.Object3D();
+  spots.forEach((p, i) => {
+    dummy.position.set(p[0], p[1], p[2]);
+    dummy.rotation.y = (i * 1.7) % TAU;
+    dummy.updateMatrix();
+    cup.setMatrixAt(i, dummy.matrix);
+  });
+  cup.instanceMatrix.needsUpdate = true;
+  cup.castShadow = false; cup.receiveShadow = false;
+  scene.add(cup);
+
+  const N = spots.length;
+  const pos = new Float32Array(N * 3), ph = new Float32Array(N), sz = new Float32Array(N);
+  const rnd = mulberry32(5150);
+  spots.forEach((p, i) => {
+    pos[i * 3] = p[0]; pos[i * 3 + 1] = p[1] + .16; pos[i * 3 + 2] = p[2];
+    ph[i] = rnd() * TAU; sz[i] = .78 + rnd() * .5;
+  });
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  fg.setAttribute('aP', new THREE.BufferAttribute(ph, 1));
+  fg.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+  const flame = new THREE.Points(fg, new THREE.ShaderMaterial({
+    uniforms: { uT: WORLD.uT, uPx: { value: vpH() * renderer.getPixelRatio() },
+                uTex: { value: tx(texGlow('rgba(255,226,168,1)', 'rgba(255,120,40,.36)')) } },
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    fog: false,
+    vertexShader:
+      'attribute float aP; attribute float aS; uniform float uT; uniform float uPx;\n' +
+      'varying float vA;\n' +
+      'void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);\n' +
+      ' float d = max(-mv.z, .5);\n' +
+      ' float fl = .82 + .18 * sin(uT * 7.3 + aP * 9.0) * sin(uT * 3.1 + aP * 4.0);\n' +
+      ' vA = fl * smoothstep(40.0, 12.0, d);\n' +
+      ' gl_PointSize = clamp(uPx * .052 * aS * fl / d, 1.4, 30.0);\n' +
+      ' gl_Position = projectionMatrix * mv; }',
+    fragmentShader:
+      'uniform sampler2D uTex; varying float vA;\n' +
+      'void main(){ vec4 t = texture2D(uTex, gl_PointCoord);\n' +
+      ' gl_FragColor = vec4(t.rgb * vec3(2.0,1.25,.62), t.a * vA * .95); }'
+  }));
+  flame.frustumCulled = false; flame.renderOrder = 7;
+  flame.layers.set(1);
+  scene.add(flame);
+  WORLD.diyas = { mesh: flame, cups: cup };
+}
+'''
+
+sub("function texFloor() {", HD_JS + "\nfunction texFloor() {")
+
+# the detail layer is one query parameter away from being off entirely
+sub("const LOW = HI === 'low';",
+    "const LOW = HI === 'low';\nconst WANT_HD = qs('detail', '1') !== '0';")
+
+# ------------------------------------------------------------ HD court
+# Same material slots as before, so the swap is textures and tiling only.
+sub("  const fT = texFloor();", "  const fT = texCourtHD();")
+sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [7, 7], aniso: 16 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [7, 7], srgb: false, aniso: 16 }),\n"
+    "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [3.4, 3.4], srgb: false }),\n"
+    "    normalScale: new THREE.Vector2(.30, .30),",
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 16 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 16 }),\n"
+    "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [9, 9], srgb: false }),\n"
+    "    normalScale: new THREE.Vector2(.55, .55),")
+sub("    roughness: .74, metalness: .06, color: 0x69757a",
+    "    roughness: .78, metalness: .06, color: 0x6d7872")
+sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], aniso: 16 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], srgb: false, aniso: 16 }),\n"
+    "    normalScale: new THREE.Vector2(.18, .18), roughness: .93, metalness: .02, color: 0x58636a",
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 16 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 16 }),\n"
+    "    normalScale: new THREE.Vector2(.34, .34), roughness: .92, metalness: .02, color: 0x606b6a")
+
+sub("  WORLD.floor = floor; WORLD.floorMat = floorMat;",
+    "  WORLD.floor = floor; WORLD.floorMat = floorMat;\n"
+    "  buildSnowField();\n  buildStars();\n  buildSnowRange();")
+
+# the lamps stand where the steps are, and buildShell is where those exist
+sub("  const rail = new THREE.Mesh(mergeGeos(cheeks), wallMat);\n"
+    "  rail.receiveShadow = true; rail.castShadow = true; scene.add(rail);\n}",
+    "  const rail = new THREE.Mesh(mergeGeos(cheeks), wallMat);\n"
+    "  rail.receiveShadow = true; rail.castShadow = true; scene.add(rail);\n\n"
+    "  buildDiyas();\n}")
+
+# ------------------------------------------------------- winter on the tower
+# Snow lying on every pent, a fringe of icicles under each eave, and a cap on
+# the terrace parapet. The caps merge into one buffer; the icicles are one
+# instanced cone buffer. Two draw calls for the whole building's weather.
+TEMPLE_WINTER = r'''  /* ------------------------------------------------------ winter on the tower
+     Each pent takes a line of snow at its outer edge, the parapet takes a cap,
+     and the eaves grow a fringe of icicles. The snow caps merge into one
+     buffer and the icicles are one instanced cone, so the weather on the
+     building is two draw calls and no lights. */
+  const snowMat = new THREE.MeshStandardMaterial({
+    color: 0xe6edf1, roughness: .60, metalness: 0
+  });
+  const snowG = [], iceG = [];
+  const tierY = [];
+  let ty = baseY;
+  TIERS.forEach((t, i) => {
+    tierY.push(ty);
+    ty += t[1] + (i < 2 ? .88 : .80) * .62;
+  });
+
+  TIERS.forEach((t, i) => {
+    const w = t[0], hgt = t[1], ov = t[2];
+    const yb = tierY[i], ew = w + ov * 2, rim = w / 2 + ov - .22;
+    /* the snow: a band of even depth just inside each eave line */
+    snowG.push(new THREE.BoxGeometry(ew - .10, .11, .72).translate(0, yb + hgt + .21, TZ + rim));
+    snowG.push(new THREE.BoxGeometry(ew - .10, .11, .72).translate(0, yb + hgt + .21, TZ - rim));
+    snowG.push(new THREE.BoxGeometry(.72, .11, ew - .10).translate(rim, yb + hgt + .21, TZ));
+    snowG.push(new THREE.BoxGeometry(.72, .11, ew - .10).translate(-rim, yb + hgt + .21, TZ));
+    /* a second, thinner drift pulled in toward the slope */
+    snowG.push(new THREE.BoxGeometry(ew - 1.3, .07, .44).translate(0, yb + hgt + .30, TZ + rim - .62));
+    snowG.push(new THREE.BoxGeometry(ew - 1.3, .07, .44).translate(0, yb + hgt + .30, TZ - rim + .62));
+
+    /* the icicles: under the fascia, longest at the corners */
+    const step = ew / Math.max(6, Math.round(ew / .82));
+    for (let x = -ew / 2 + .5; x <= ew / 2 - .4; x += step) {
+      [-1, 1].forEach(s => {
+        if (Math.random() > .42) return;
+        const len = .16 + Math.random() * .42;
+        iceG.push([x, yb + hgt + .02, TZ + s * (rim + .06), len]);
+      });
+    }
+    for (let z = -ew / 2 + .5; z <= ew / 2 - .4; z += step) {
+      [-1, 1].forEach(s => {
+        if (Math.random() > .42) return;
+        const len = .16 + Math.random() * .42;
+        iceG.push([s * (rim + .06), yb + hgt + .02, TZ + z, len]);
+      });
+    }
+  });
+
+  /* the terrace parapet, and the wing pents, take a cap each */
+  snowG.push(new THREE.BoxGeometry(33.3, .09, .42).translate(0, F + 1.77, TZ + 9.2));
+  [-1, 1].forEach(s => {
+    const cx = s * 10.9, cz = TZ + 2.1, wy = F + 1.7;
+    snowG.push(new THREE.BoxGeometry(13.3, .09, .40).translate(cx, wy + 3.94, cz + 3.10));
+    snowG.push(new THREE.BoxGeometry(13.3, .09, .40).translate(cx, wy + 3.94, cz - 3.10));
+  });
+  /* the door lintel keeps a thin line, so the entrance reads as sheltered */
+  snowG.push(new THREE.BoxGeometry(dW + .96, .08, .26).translate(0, dY + dH + .52, dZ + .22));
+
+  const snowMesh = new THREE.Mesh(mergeGeos(snowG), snowMat);
+  snowMesh.castShadow = false; snowMesh.receiveShadow = true;
+  g.add(snowMesh);
+
+  if (iceG.length) {
+    const ice = new THREE.InstancedMesh(
+      new THREE.ConeGeometry(.052, 1, 5),
+      new THREE.MeshStandardMaterial({ color: 0xa9bdc9, roughness: .16, metalness: .06,
+        transparent: true, opacity: .72 }), iceG.length);
+    const dm = new THREE.Object3D();
+    iceG.forEach((p, i) => {
+      dm.position.set(p[0], p[1] - p[3] / 2, p[2]);
+      dm.rotation.set(Math.PI, 0, 0);
+      dm.scale.set(1, p[3], 1);
+      dm.updateMatrix();
+      ice.setMatrixAt(i, dm.matrix);
+    });
+    ice.instanceMatrix.needsUpdate = true;
+    ice.castShadow = false; ice.receiveShadow = false;
+    g.add(ice);
+  }
+
+'''
+sub("  mergeInto(woodG, post, true);", TEMPLE_WINTER + "  mergeInto(woodG, post, true);")
+
+# the gate's roof gets its own weather, in the same group as its slates
+sub("  box(11.80, .22, .44, 0, 8.62, .95, slate);",
+    "  const snowCap = new THREE.MeshStandardMaterial({ color: 0xe6edf1, roughness: .60 });\n"
+    "  box(11.80, .22, .44, 0, 8.62, .95, slate);\n"
+    "  box(11.30, .10, 4.60, 0, 8.70, 1.02, snowCap, false);\n"
+    "  box(12.10, .09, .40, 0, 8.80, 3.30, snowCap, false);")
+
+# the lamps' flames are sized in pixels too, so a resize must tell them
+the_px = ("  if (WORLD.snow) WORLD.snow.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();")
+sub(the_px, the_px + "\n  if (WORLD.diyas) WORLD.diyas.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();"
+    "\n  if (WORLD.stars) WORLD.stars.material.uniforms.uPx.value = h * renderer.getPixelRatio();")
+
+# ------------------------------------------------------ snowfall as a setting
+# The admin publishes a snow density; 0–1 of the built buffer is drawn, so the
+# setting costs a draw range and nothing else.
+sub("  pts.frustumCulled = false; pts.renderOrder = 8;",
+    "  pts.frustumCulled = false; pts.renderOrder = 8;\n"
+    "  /* the count is fixed at build time; the admin's density is a draw range */\n"
+    "  WORLD.snowLevel = function (f) {\n"
+    "    f = Math.max(0, Math.min(1, isFinite(+f) ? +f : 1));\n"
+    "    pts.visible = f > .02;\n"
+    "    pts.geometry.setDrawRange(0, Math.max(1, Math.round(N * f)));\n"
+    "    WORLD.snowSpeed = .55 + f * .45;\n"
+    "    window.KAGE_SNOW = f;\n"
+    "  };")
+
+sub("  WORLD.snow = { mesh: pts, list: list, pos: pos };",
+    "  WORLD.snow = { mesh: pts, list: list, pos: pos, set: WORLD.snowLevel };\n"
+    "  if (window.KAGE_SNOW != null) WORLD.snowLevel(window.KAGE_SNOW);")
+
+sub("    let y = p[i * 3 + 1] - s.fall * dt;",
+    "    const sp = WORLD.snowSpeed || 1;\n"
+    "    let y = p[i * 3 + 1] - s.fall * dt * sp;")
+sub("    let x = p[i * 3] + (Math.sin(clock * s.sway + s.ph) * s.amp + gust) * dt;",
+    "    let x = p[i * 3] + (Math.sin(clock * s.sway + s.ph) * s.amp + gust) * dt * sp;")
+
+# =====================================================================
+# Editable content: attributes now, JSON next to the page
+# ---------------------------------------------------------------------
+# The page carries its own copy as markup, so it still reads correctly with
+# JavaScript off and no content.json. Each editable field is tagged with the
+# key the admin publishes; assets/kage/content.js applies the published values
+# over the defaults at runtime.
+CONTENT = {
+    "hero.eyebrow": "Chapter 01 — The Ridge",
+    "hero.line1": "Design that",
+    "hero.line2": "holds its",
+    "hero.line3": "ground.",
+    "hero.sub": "Ayush Danthta — designer and developer in Shimla. Interfaces, motion and 3D built with the patience of a mountain temple.",
+    "atmos.heading": "Thin air, long shadows, a room that breathes.",
+    "atmos.lead": "I am Ayush Danthta — a designer and developer working out of Shimla, in the Himalaya. I build interfaces, motion and 3D for people who would rather be remembered than merely clicked.",
+    "atmos.body": "Atmosphere is the part of the work nobody can name: the weight of a shadow, the half-second a surface takes to settle, the silence between a click and its answer. I start there and draw the structure around it — type, timing and light, until a screen feels like a place rather than a page.",
+    "portrait.name": "Ayush Danthta",
+    "portrait.place": "Shimla — Himachal Pradesh",
+    "portrait.blurb": "Designer, developer and motion. Interfaces, 3D, and the quiet mechanics of attention.",
+    "forest.heading": "Five things the deodar taught the interface.",
+    "forest.sub": "The deodar grows slowly, holds the slope, and gives the valley its shade. Every rule I build by came out of walking under it — not out of a design system.",
+    "forest.l1t": "Deep roots",
+    "forest.l1b": "The frame has to carry the whole tree before the first branch is drawn.",
+    "forest.l2t": "Borrowed scenery",
+    "forest.l2b": "Composing with a mountain you will never own — and letting it stay the hero.",
+    "forest.l3t": "Weathering",
+    "forest.l3b": "Deodar silvering in the rain. Surfaces should age, not peel.",
+    "forest.l4t": "Lantern light",
+    "forest.l4b": "One warm source decides the scale of everything around it. So does one accent.",
+    "forest.l5t": "Clearings",
+    "forest.l5b": "Where the eye is allowed to stop. Space is the loudest thing you can draw.",
+    "arrival.heading": "Arrival",
+    "arrival.body": "The ridge does not close behind you. Take the climb whenever the noise gets loud — it is always the same path, and never the same light.",
+    "arrival.cta": "Start a project",
+    "contact.title": "Tell me what you are building.",
+    "contact.lead": "WhatsApp is the fastest way to reach me — usually the same day. Calls welcome between 10:00 and 19:00 IST.",
+    "contact.wa": "+91 83530 11030",
+    "contact.call": "+91 83530 11030",
+    "contact.email": "ayushdanthta@gmail.com",
+    "link.wa": "https://wa.me/918353011030?text=Hi%20Ayush%2C%20I%27d%20like%20to%20start%20a%20project.",
+    "link.call": "tel:+918353011030",
+    "link.email": "mailto:ayushdanthta@gmail.com?subject=Project%20enquiry",
+    "footer.copy": "© 2026 Ayush Danthta",
+}
+
+sub('<div class="eyebrow" data-rv="fade"><span class="dot"></span> Chapter 01 — The Ridge</div>',
+    '<div class="eyebrow" data-rv="fade"><span class="dot"></span> <span data-cms="hero.eyebrow">Chapter 01 — The Ridge</span></div>')
+
+sub('''      <span class="mask-line"><span>Design that</span></span>
+      <span class="mask-line"><span>holds its</span></span>
+      <span class="mask-line"><span>ground.</span></span>''',
+    '''      <span class="mask-line"><span data-cms="hero.line1">Design that</span></span>
+      <span class="mask-line"><span data-cms="hero.line2">holds its</span></span>
+      <span class="mask-line"><span data-cms="hero.line3">ground.</span></span>''')
+
+sub('''    <p class="hero-sub body" data-rv="up">Ayush Danthta — designer and developer in Shimla.
+      Interfaces, motion and 3D built with the patience of a mountain temple.</p>''',
+    '''    <p class="hero-sub body" data-rv="up" data-cms="hero.sub">Ayush Danthta — designer and developer in Shimla. Interfaces, motion and 3D built with the patience of a mountain temple.</p>''')
+
+sub('<h2 class="display h-sec" data-rv="up">Thin air, long shadows, a room that breathes.</h2>',
+    '<h2 class="display h-sec" data-rv="up" data-cms="atmos.heading">Thin air, long shadows, a room that breathes.</h2>')
+
+sub('''      <p class="lead" data-rv="up">I am Ayush Danthta — a designer and developer working out of Shimla,
+        in the Himalaya. I build interfaces, motion and 3D for people who would rather be remembered
+        than merely clicked.</p>
+      <p class="body" data-rv="up">Atmosphere is the part of the work nobody can name: the weight of a
+        shadow, the half-second a surface takes to settle, the silence between a click and its answer.
+        I start there and draw the structure around it — type, timing and light, until a screen feels
+        like a place rather than a page.</p>''',
+    '''      <p class="lead" data-rv="up" data-cms="atmos.lead">I am Ayush Danthta — a designer and developer working out of Shimla, in the Himalaya. I build interfaces, motion and 3D for people who would rather be remembered than merely clicked.</p>
+      <p class="body" data-rv="up" data-cms="atmos.body">Atmosphere is the part of the work nobody can name: the weight of a shadow, the half-second a surface takes to settle, the silence between a click and its answer. I start there and draw the structure around it — type, timing and light, until a screen feels like a place rather than a page.</p>''')
+
+sub('''      <b>Ayush Danthta</b>
+      <span>Shimla — Himachal Pradesh</span>
+      <p class="body">Designer, developer and motion. Interfaces, 3D, and the quiet
+        mechanics of attention.</p>''',
+    '''      <b data-cms="portrait.name">Ayush Danthta</b>
+      <span data-cms="portrait.place">Shimla — Himachal Pradesh</span>
+      <p class="body" data-cms="portrait.blurb">Designer, developer and motion. Interfaces, 3D, and the quiet mechanics of attention.</p>''')
+
+sub('''    <h2 class="display h-sec" data-rv="up">Five things the deodar taught the interface.</h2>
+    <p class="body-lg" data-rv="up">The deodar grows slowly, holds the slope, and gives the valley its
+      shade. Every rule I build by came out of walking under it — not out of a design system.</p>''',
+    '''    <h2 class="display h-sec" data-rv="up" data-cms="forest.heading">Five things the deodar taught the interface.</h2>
+    <p class="body-lg" data-rv="up" data-cms="forest.sub">The deodar grows slowly, holds the slope, and gives the valley its shade. Every rule I build by came out of walking under it — not out of a design system.</p>''')
+
+for _i, (_title, _body, _em) in enumerate([
+        ("Deep roots", "The frame has to carry the whole tree before the first branch is drawn.", "STRUCTURE"),
+        ("Borrowed scenery", "Composing with a mountain you will never own — and letting it stay the hero.", "DEPTH"),
+        ("Weathering", "Deodar silvering in the rain. Surfaces should age, not peel.", "MATERIAL"),
+        ("Lantern light", "One warm source decides the scale of everything around it. So does one accent.", "FOCUS"),
+        ("Clearings", "Where the eye is allowed to stop. Space is the loudest thing you can draw.", "REST")], 1):
+    sub('      <h3>%s<em class="dv">%s</em></h3>\n      <p>%s</p>' % (_title, _em, _body),
+        '      <h3 data-cms="forest.l%dt">%s<em class="dv">%s</em></h3>\n'
+        '      <p data-cms="forest.l%db">%s</p>' % (_i, _title, _em, _i, _body))
+
+sub('  <h2 class="display" data-rv="up">Arrival</h2>',
+    '  <h2 class="display" data-rv="up" data-cms="arrival.heading">Arrival</h2>')
+sub('''  <p class="body-lg" data-rv="up">The ridge does not close behind you. Take the climb whenever the
+    noise gets loud — it is always the same path, and never the same light.</p>''',
+    '''  <p class="body-lg" data-rv="up" data-cms="arrival.body">The ridge does not close behind you. Take the climb whenever the noise gets loud — it is always the same path, and never the same light.</p>''')
+sub('<i></i><span>Start a project</span>',
+    '<i></i><span data-cms="arrival.cta">Start a project</span>')
+
+sub('<h3 id="csTitle">Tell me what you are building.</h3>',
+    '<h3 id="csTitle" data-cms="contact.title">Tell me what you are building.</h3>')
+sub('''      <p>WhatsApp is the fastest way to reach me — usually the same day.
+        Calls welcome between 10:00 and 19:00 IST.</p>''',
+    '''      <p data-cms="contact.lead">WhatsApp is the fastest way to reach me — usually the same day. Calls welcome between 10:00 and 19:00 IST.</p>''')
+
+sub('''      <a class="cs-row cs-wa"
+         href="https://wa.me/918353011030?text=Hi%20Ayush%2C%20I%27d%20like%20to%20start%20a%20project."
+         target="_blank" rel="noopener noreferrer" data-cursor>
+        <b>WhatsApp</b><span>+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="tel:+918353011030" data-cursor>
+        <b>Call</b><span>+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="mailto:ayushdanthta@gmail.com?subject=Project%20enquiry" data-cursor>
+        <b>Email</b><span>ayushdanthta@gmail.com</span>
+      </a>''',
+    '''      <a class="cs-row cs-wa"
+         href="https://wa.me/918353011030?text=Hi%20Ayush%2C%20I%27d%20like%20to%20start%20a%20project."
+         target="_blank" rel="noopener noreferrer" data-cursor data-cms-link="link.wa">
+        <b>WhatsApp</b><span data-cms="contact.wa">+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="tel:+918353011030" data-cursor data-cms-link="link.call">
+        <b>Call</b><span data-cms="contact.call">+91 83530 11030</span>
+      </a>
+      <a class="cs-row" href="mailto:ayushdanthta@gmail.com?subject=Project%20enquiry" data-cursor data-cms-link="link.email">
+        <b>Email</b><span data-cms="contact.email">ayushdanthta@gmail.com</span>
+      </a>''')
+
+sub('    <span>© 2026 Ayush Danthta</span>',
+    '    <span data-cms="footer.copy">© 2026 Ayush Danthta</span>')
+
+# the footer's contact links follow the same published addresses
+sub('<li><a href="https://wa.me/918353011030" target="_blank" rel="noopener noreferrer" data-cursor>WhatsApp · 83530 11030</a></li>',
+    '<li><a href="https://wa.me/918353011030" target="_blank" rel="noopener noreferrer" data-cursor data-cms-link="link.wa">WhatsApp · 83530 11030</a></li>')
+
+# every published default must be the copy the page actually carries, or the
+# dashboard would show a value the page does not have
+for _k, _v in CONTENT.items():
+    if _k.startswith("link."):
+        continue
+    if _v not in s:
+        sys.exit("content default %s is not in the page: %r" % (_k, _v[:70]))
+
+# content.json is user data: only seeded, never overwritten on a rebuild.
+import json
+JSON_PATH = ROOT / "content.json"
+DEFAULTS_PATH = ROOT / "content.defaults.json"
+DEFAULTS_PATH.write_text(json.dumps({
+    "version": 1,
+    "copy": CONTENT,
+    "settings": {"snow": 1},
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+if not JSON_PATH.exists():
+    JSON_PATH.write_text(DEFAULTS_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+
+# the runtime that applies it, after Clerk so nothing delays the first paint
+sub('<script src="assets/kage/clerk-key.js" defer></script>',
+    '<script src="assets/kage/content.js" defer></script>\n'
+    '<script src="assets/kage/clerk-key.js" defer></script>')
 
 OUT.write_text(s, encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)} — {len(s):,} bytes "

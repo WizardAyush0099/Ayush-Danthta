@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin — Ayush Danthta</title>
 <meta name="theme-color" content="#05070a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2305070a'/%3E%3Crect x='9' y='14' width='14' height='12' fill='%23dfe7e0'/%3E%3Cpath d='M6 14 16 8l10 6Z' fill='%23dfe7e0'/%3E%3Crect x='14' y='19' width='4' height='7' fill='%23e0231c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23070c10'/%3E%3Cpath d='M16 3.4v5.2M13.9 4.6v4M18.1 4.6v4' stroke='%23dfe7e0' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M6.4 11.2h19.2l3.8 4.4H2.6Z' fill='%23dfe7e0'/%3E%3Crect x='9.4' y='15.6' width='13.2' height='8.4' fill='%23dfe7e0' fill-opacity='.32'/%3E%3Crect x='8.2' y='15.6' width='1.8' height='8.4' fill='%23dfe7e0'/%3E%3Crect x='22' y='15.6' width='1.8' height='8.4' fill='%23dfe7e0'/%3E%3Crect x='13.9' y='16.6' width='4.2' height='1.6' fill='%23dfe7e0' fill-opacity='.55'/%3E%3Crect x='14.3' y='19' width='3.4' height='5' fill='%23e0231c'/%3E%3Crect x='4.6' y='24.4' width='22.8' height='2.6' fill='%23dfe7e0' fill-opacity='.82'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/kage/fonts.css">
 <style>
   :root{
@@ -56,18 +56,20 @@
   .btn[disabled]{ opacity:.45; cursor:default; }
   .btn.red{ border-color:rgba(224,35,28,.5); color:#ffb6a2; }
   .btn.red:hover{ background:rgba(224,35,28,.12); border-color:var(--vermilion); }
-  main{ padding:clamp(36px,7vh,86px) 0 80px; }
+  .btn.ghost{ border-color:rgba(223,231,224,.10); color:#a9b6b0; }
+  .btn.on{ border-color:rgba(233,180,138,.6); color:var(--brass); background:rgba(233,180,138,.08); }
+  main{ padding:clamp(30px,5vh,64px) 0 90px; }
 
   .eyebrow{ font-size:10px; letter-spacing:.26em; text-transform:uppercase; color:var(--muted); }
-  h1{ font-size:clamp(34px,6vw,70px); line-height:.96; font-weight:400; letter-spacing:-.02em; margin:14px 0 0; }
-  .sub{ max-width:52ch; color:#a9b6b0; margin:18px 0 0; font-size:14.5px; }
+  h1{ font-size:clamp(30px,5vw,58px); line-height:.96; font-weight:400; letter-spacing:-.02em; margin:12px 0 0; }
+  .sub{ max-width:56ch; color:#a9b6b0; margin:16px 0 0; font-size:14px; }
 
   .gate{
-    margin-top:clamp(26px,5vh,54px); border:1px solid var(--line); border-radius:2px;
-    padding:clamp(24px,4vw,44px); display:grid; gap:26px;
+    margin-top:clamp(24px,4vh,44px); border:1px solid var(--line); border-radius:2px;
+    padding:clamp(22px,4vw,40px); display:grid; gap:22px;
     background:linear-gradient(180deg, rgba(255,255,255,.025), transparent);
   }
-  .gate h2{ margin:0; font-size:20px; font-weight:400; letter-spacing:.01em; }
+  .gate h2{ margin:0; font-size:19px; font-weight:400; }
   .gate p{ margin:8px 0 0; color:var(--muted); max-width:56ch; font-size:14px; }
   .gate .row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
   .who{ display:flex; align-items:center; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:2px; }
@@ -75,44 +77,113 @@
   .who b{ font-weight:500; font-size:13px; display:block; }
   .who span{ font-size:11px; color:var(--muted); }
   .msg{ font-size:12.5px; color:#c9a38f; border-left:2px solid var(--vermilion); padding:2px 0 2px 12px; }
+  .msg.ok{ color:#9fd6b4; border-left-color:#5fbf8a; }
 
-  .stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:clamp(26px,5vh,46px); }
-  .stat{ background:var(--ink-2); padding:22px 20px 24px; }
+  /* ---------------------------------------------------------- tabs */
+  .tabs{ display:flex; gap:2px; margin:clamp(24px,4vh,40px) 0 0; border-bottom:1px solid var(--line); }
+  .tab{
+    appearance:none; border:0; border-bottom:1px solid transparent; background:transparent;
+    color:var(--muted); font:inherit; font-size:10px; letter-spacing:.24em; text-transform:uppercase;
+    padding:14px 16px; cursor:pointer; transition:color .3s, border-color .3s;
+  }
+  .tab:hover{ color:var(--bone); }
+  .tab[aria-selected="true"]{ color:var(--bone); border-bottom-color:var(--brass); }
+  .tabpanels{ padding-top:clamp(22px,3.5vh,36px); }
+
+  .stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .stat{ background:var(--ink-2); padding:20px 18px 22px; }
   .stat span{ display:block; font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
-  .stat b{ display:block; font-size:clamp(26px,3.4vw,40px); font-weight:400; letter-spacing:-.02em; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .stat b{ display:block; font-size:clamp(24px,3.2vw,36px); font-weight:400; letter-spacing:-.02em; margin-top:9px; font-variant-numeric:tabular-nums; }
   .stat i{ display:block; font-style:normal; font-size:11px; color:#7f8d87; margin-top:4px; }
 
-  .toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:34px 0 14px; }
+  .toolbar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:26px 0 14px; }
   .toolbar h2{ font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); font-weight:500; margin:0 auto 0 0; }
+  .search{
+    appearance:none; background:rgba(8,13,16,.9); border:1px solid var(--line); color:var(--bone);
+    font:inherit; font-size:12.5px; padding:9px 12px; border-radius:2px; min-width:200px;
+  }
+  .search:focus{ outline:1px solid rgba(233,180,138,.5); }
+  select.search{ min-width:150px; }
+
   .table-wrap{ border:1px solid var(--line); overflow:auto; background:rgba(8,13,16,.65); }
-  table{ width:100%; border-collapse:collapse; min-width:680px; }
-  th,td{ text-align:left; padding:13px 16px; border-bottom:1px solid rgba(223,231,224,.08); vertical-align:middle; }
+  table{ width:100%; border-collapse:collapse; min-width:660px; }
+  th,td{ text-align:left; padding:12px 15px; border-bottom:1px solid rgba(223,231,224,.08); vertical-align:middle; }
   th{ font-size:9px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-weight:500; background:rgba(255,255,255,.02); position:sticky; top:0; }
   tr:last-child td{ border-bottom:0; }
   tr.me td{ background:rgba(224,35,28,.05); }
   .u{ display:flex; align-items:center; gap:12px; min-width:0; }
-  .u img{ width:30px; height:30px; border-radius:50%; background:#141c20; object-fit:cover; flex:0 0 auto; }
-  .u b{ font-weight:500; font-size:13.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:230px; }
+  .u img{ width:28px; height:28px; border-radius:50%; background:#141c20; object-fit:cover; flex:0 0 auto; }
+  .u b{ font-weight:500; font-size:13.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
   .u span{ font-size:11px; color:var(--muted); }
   td.mail{ font-size:12.5px; color:#c3cec8; }
   td.num{ font-variant-numeric:tabular-nums; font-size:12px; color:#a9b6b0; white-space:nowrap; }
   .pill{ display:inline-flex; align-items:center; gap:6px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border:1px solid var(--line); border-radius:99px; color:#9fb0a8; }
   .pill.ok{ color:#8fd0a6; border-color:rgba(143,208,166,.32); }
   .pill.warn{ color:#e0a08a; border-color:rgba(224,160,138,.32); }
-  .empty{ padding:46px 20px; text-align:center; color:var(--muted); font-size:13px; }
-  .foot{ margin-top:22px; font-size:11.5px; color:#6f7d77; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; }
+  .empty{ padding:40px 20px; text-align:center; color:var(--muted); font-size:13px; }
+  .foot{ margin-top:18px; font-size:11.5px; color:#6f7d77; display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between; }
   .spin{ display:inline-block; width:13px; height:13px; border:1.5px solid rgba(223,231,224,.25); border-top-color:var(--bone); border-radius:50%; animation:sp .8s linear infinite; vertical-align:-2px; }
   @keyframes sp{ to{ transform:rotate(360deg) } }
+
+  /* ------------------------------------------------- content editor */
+  .editor{ display:grid; gap:18px; }
+  .pubbar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    border:1px solid var(--line); padding:14px 16px; background:rgba(8,13,16,.6);
+  }
+  .pubbar .state{ font-size:11.5px; color:var(--muted); margin-right:auto; }
+  .pubbar .state b{ color:var(--bone); font-weight:500; }
+  .pubbar .state .dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:7px;
+    background:#5fbf8a; vertical-align:1px;
+  }
+  .pubbar .state.dirty .dot{ background:var(--brass); }
+
+  .group{ border:1px solid var(--line); }
+  .group > header{
+    display:flex; align-items:baseline; gap:12px; padding:14px 16px;
+    border-bottom:1px solid var(--line); background:rgba(255,255,255,.02);
+  }
+  .group > header h3{ margin:0; font-size:11px; letter-spacing:.24em; text-transform:uppercase; font-weight:500; }
+  .group > header span{ font-size:11px; color:var(--muted); }
+  .fields{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:var(--line); }
+  .field{ background:var(--ink-2); padding:14px 16px 16px; display:grid; gap:7px; }
+  .field.wide{ grid-column:1 / -1; }
+  .field label{ font-size:9.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); display:flex; gap:8px; align-items:baseline; }
+  .field label em{ font-style:normal; font-size:9px; letter-spacing:.08em; text-transform:none; color:#5d6b65; margin-left:auto; }
+  .field input[type=text], .field input[type=url], .field textarea{
+    width:100%; appearance:none; background:rgba(5,9,12,.9); color:var(--bone);
+    border:1px solid rgba(223,231,224,.12); border-radius:2px;
+    font:inherit; font-size:13.5px; line-height:1.5; padding:9px 11px; resize:vertical;
+    transition:border-color .25s;
+  }
+  .field textarea{ min-height:84px; }
+  .field input:focus, .field textarea:focus{ outline:0; border-color:rgba(233,180,138,.55); }
+  .field.changed input, .field.changed textarea{ border-color:rgba(233,180,138,.42); }
+  .field .len{ font-size:10px; color:#5d6b65; text-align:right; }
+
+  .slider-row{ display:grid; gap:10px; }
+  .slider-row input[type=range]{ width:100%; accent-color:#e9b48a; }
+  .slider-row .val{ font-variant-numeric:tabular-nums; font-size:12px; color:#a9b6b0; }
+
+  /* publish log */
+  .log{ border:1px solid var(--line); padding:12px 14px; font-size:12px; color:#a9b6b0; display:none; }
+  .log.on{ display:block; }
+  .log b{ color:var(--bone); font-weight:500; }
+  .log .err{ color:#e0a08a; }
+
   [hidden]{ display:none !important; }
   @media (max-width:860px){
     .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
     .brand-tx{ display:none; }
     .bar-in{ height:60px; }
+    .fields{ grid-template-columns:1fr; }
   }
   @media (max-width:560px){
     .wrap{ width:calc(100% - 28px); }
     .tag{ display:none; }
     th:nth-child(4), td:nth-child(4){ display:none; }
+    .tab{ padding:12px 10px; font-size:9px; letter-spacing:.16em; }
   }
 </style>
 </head>
@@ -143,16 +214,15 @@
 <main>
   <div class="wrap">
     <p class="eyebrow">Chapter 06 — The Register</p>
-    <h1>Accounts</h1>
-    <p class="sub">Everyone who has signed in to the portfolio, read straight from Clerk. This page is
-      served by <code>api/admin.mjs</code>, which verifies the session token and the address before it
-      returns a single row.</p>
+    <h1>Control room</h1>
+    <p class="sub">Accounts, and every word of the portfolio. Publish here and the page reads it on
+      the next load — no code, no upload, no redeploy.</p>
 
     <section class="gate" id="gate">
       <div>
         <h2 id="gateTitle">Sign in to continue</h2>
-        <p id="gateCopy">This register is restricted to <b>ayushdanthta@gmail.com</b>. Sign in with that
-          address and the account list will load here.</p>
+        <p id="gateCopy">This room is restricted to <b>ayushdanthta@gmail.com</b>. Sign in with that
+          address and the register and the content editor will open here.</p>
       </div>
       <div class="row">
         <button class="btn red" id="signIn" type="button">Sign in with Clerk</button>
@@ -166,37 +236,71 @@
     </section>
 
     <section id="panel" hidden>
-      <div class="stats" id="stats">
-        <div class="stat"><span>Accounts</span><b id="sTotal">—</b><i>all time</i></div>
-        <div class="stat"><span>New</span><b id="sWeek">—</b><i>last seven days</i></div>
-        <div class="stat"><span>Sessions</span><b id="sActive">—</b><i>active now</i></div>
-        <div class="stat"><span>Verified</span><b id="sVerified">—</b><i>email confirmed</i></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabAccounts" role="tab" aria-selected="true" aria-controls="paneAccounts" type="button">Accounts</button>
+        <button class="tab" id="tabContent" role="tab" aria-selected="false" aria-controls="paneContent" type="button">Content</button>
       </div>
 
-      <div class="toolbar">
-        <h2>People <span id="count" style="color:#5f6d67; letter-spacing:.12em"></span></h2>
-        <button class="btn" id="refresh" type="button">Refresh</button>
-        <button class="btn" id="export" type="button">Export CSV</button>
-      </div>
+      <div class="tabpanels">
+        <!-- ------------------------------------------------ accounts -->
+        <div id="paneAccounts" role="tabpanel" aria-labelledby="tabAccounts">
+          <div class="stats" id="stats">
+            <div class="stat"><span>Accounts</span><b id="sTotal">—</b><i>all time</i></div>
+            <div class="stat"><span>New</span><b id="sWeek">—</b><i>last seven days</i></div>
+            <div class="stat"><span>Sessions</span><b id="sActive">—</b><i>active now</i></div>
+            <div class="stat"><span>Verified</span><b id="sVerified">—</b><i>email confirmed</i></div>
+          </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Person</th><th>Email</th><th>Joined</th><th>Last sign-in</th><th>State</th></tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <div class="empty" id="empty" hidden>No accounts yet. The first sign-up will appear here.</div>
-      </div>
-      <div class="foot">
-        <span id="stamp">—</span>
-        <span>Protected by Clerk · session verified server-side</span>
+          <div class="toolbar">
+            <h2>People <span id="count" style="color:#5f6d67; letter-spacing:.12em"></span></h2>
+            <input class="search" id="userSearch" type="search" placeholder="Search name or email" aria-label="Search accounts">
+            <select class="search" id="userSort" aria-label="Sort accounts">
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="name">By name</option>
+              <option value="seen">Recently seen</option>
+            </select>
+            <button class="btn" id="refresh" type="button">Refresh</button>
+            <button class="btn" id="export" type="button">Export CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Person</th><th>Email</th><th>Joined</th><th>Last sign-in</th><th>State</th></tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div class="empty" id="empty" hidden>No accounts yet. The first sign-up will appear here.</div>
+          </div>
+          <div class="foot">
+            <span id="stamp">—</span>
+            <span>Protected by Clerk · session verified server-side</span>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------------- content -->
+        <div id="paneContent" role="tabpanel" aria-labelledby="tabContent" hidden>
+          <div class="editor">
+            <div class="pubbar">
+              <span class="state" id="pubState"><span class="dot"></span><span id="pubStateText">Loading…</span></span>
+              <button class="btn ghost" id="loadLive" type="button">Reload live</button>
+              <button class="btn ghost" id="download" type="button">Download JSON</button>
+              <button class="btn ghost" id="copyJson" type="button">Copy JSON</button>
+              <button class="btn" id="preview" type="button">Preview draft</button>
+              <button class="btn on" id="draft" type="button">Save draft</button>
+              <button class="btn red" id="publish" type="button">Publish</button>
+            </div>
+            <div class="log" id="log"></div>
+            <div id="groups" class="editor"></div>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="gate" id="blocked" hidden>
       <div>
-        <h2>Not your register</h2>
+        <h2>Not your room</h2>
         <p>You are signed in, but this page only opens for <b>ayushdanthta@gmail.com</b>. Sign in with
           that address, or return to the site.</p>
       </div>
@@ -217,9 +321,9 @@
 <script src="assets/kage/clerk-boot.js" defer></script>
 <script>
 (function () {
-  /* This script is inline and runs while the document is still parsing, so the
-     deferred Clerk files have not executed yet. Read them when the page is
-     ready instead of at parse time. */
+  /* This script runs while the document is still parsing, so the deferred
+     Clerk files have not executed yet. Everything that needs them happens in
+     gate(), after the page is ready. */
   var A = null;
   var $ = function (id) { return document.getElementById(id); };
   var els = {
@@ -228,24 +332,86 @@
     whoName: $('whoName'), whoMail: $('whoMail'), panel: $('panel'), blocked: $('blocked'),
     failure: $('failure'), failTitle: $('failTitle'), failMsg: $('failMsg'), rows: $('rows'),
     empty: $('empty'), refresh: $('refresh'), export: $('export'), signOut: $('signOut'),
-    stamp: $('stamp'), count: $('count'), switch: $('switch'), retry: $('retry')
+    stamp: $('stamp'), count: $('count'), switch: $('switch'), retry: $('retry'),
+    tabAccounts: $('tabAccounts'), tabContent: $('tabContent'),
+    paneAccounts: $('paneAccounts'), paneContent: $('paneContent'),
+    userSearch: $('userSearch'), userSort: $('userSort'),
+    groups: $('groups'), pubState: $('pubState'), pubStateText: $('pubStateText'),
+    log: $('log'), publish: $('publish'), draft: $('draft'), preview: $('preview'),
+    download: $('download'), copyJson: $('copyJson'), loadLive: $('loadLive')
   };
   var clerk = null, data = null, adminUser = null;
 
+  var DRAFT_KEY = 'kage:content:draft';
+
+  /* -------------------------------------------------------- the schema
+     One flat map of key → text on both sides: the page tags each editable
+     element with data-cms, and this list is what the editor draws. Links carry
+     a protocol check because a mistyped wa.me is a lost enquiry. */
+  var SCHEMA = [
+    { title: 'Hero', note: 'Chapter 01 — the first screen', fields: [
+      { k: 'hero.eyebrow', l: 'Chapter label', t: 'text' },
+      { k: 'hero.line1', l: 'Headline — line 1', t: 'text' },
+      { k: 'hero.line2', l: 'Headline — line 2', t: 'text' },
+      { k: 'hero.line3', l: 'Headline — line 3', t: 'text' },
+      { k: 'hero.sub', l: 'Standfirst', t: 'area', wide: true }
+    ] },
+    { title: 'Atmosphere', note: 'Chapter 02 — the introduction', fields: [
+      { k: 'atmos.heading', l: 'Section heading', t: 'text', wide: true },
+      { k: 'atmos.lead', l: 'Opening paragraph', t: 'area', wide: true },
+      { k: 'atmos.body', l: 'Second paragraph', t: 'area', wide: true },
+      { k: 'portrait.name', l: 'Portrait — name', t: 'text' },
+      { k: 'portrait.place', l: 'Portrait — place', t: 'text' },
+      { k: 'portrait.blurb', l: 'Portrait — caption', t: 'area', wide: true }
+    ] },
+    { title: 'The Forest', note: 'Chapter 04 — five lessons', fields: [
+      { k: 'forest.heading', l: 'Section heading', t: 'text', wide: true },
+      { k: 'forest.sub', l: 'Standfirst', t: 'area', wide: true },
+      { k: 'forest.l1t', l: 'Lesson 01 — title', t: 'text' },
+      { k: 'forest.l1b', l: 'Lesson 01 — line', t: 'area' },
+      { k: 'forest.l2t', l: 'Lesson 02 — title', t: 'text' },
+      { k: 'forest.l2b', l: 'Lesson 02 — line', t: 'area' },
+      { k: 'forest.l3t', l: 'Lesson 03 — title', t: 'text' },
+      { k: 'forest.l3b', l: 'Lesson 03 — line', t: 'area' },
+      { k: 'forest.l4t', l: 'Lesson 04 — title', t: 'text' },
+      { k: 'forest.l4b', l: 'Lesson 04 — line', t: 'area' },
+      { k: 'forest.l5t', l: 'Lesson 05 — title', t: 'text' },
+      { k: 'forest.l5b', l: 'Lesson 05 — line', t: 'area' }
+    ] },
+    { title: 'Arrival', note: 'Chapter 05 — the close', fields: [
+      { k: 'arrival.heading', l: 'Heading', t: 'text' },
+      { k: 'arrival.cta', l: 'Button label', t: 'text' },
+      { k: 'arrival.body', l: 'Closing paragraph', t: 'area', wide: true }
+    ] },
+    { title: 'Contact', note: 'The card behind “Start a project”', fields: [
+      { k: 'contact.title', l: 'Card heading', t: 'text', wide: true },
+      { k: 'contact.lead', l: 'Card line', t: 'area', wide: true },
+      { k: 'contact.wa', l: 'WhatsApp — shown number', t: 'text' },
+      { k: 'link.wa', l: 'WhatsApp — link', t: 'url', wide: true },
+      { k: 'contact.call', l: 'Call — shown number', t: 'text' },
+      { k: 'link.call', l: 'Call — link', t: 'url', wide: true },
+      { k: 'contact.email', l: 'Email — shown address', t: 'text' },
+      { k: 'link.email', l: 'Email — link', t: 'url', wide: true }
+    ] },
+    { title: 'Footer', note: 'The last line of the page', fields: [
+      { k: 'footer.copy', l: 'Copyright line', t: 'text', wide: true }
+    ] }
+  ];
+
+  var PROTO = /^(https?:|mailto:|tel:)/i;
+  var defaults = null, live = null, state = {}, snowLevel = 1;
+  var inputs = {}, snowInput = null, snowValue = null;
+
+  /* ------------------------------------------------------------ shell */
   var fmt = new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
   var fmtShort = new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-  function when(sec) {
-    if (!sec) return '—';
-    return fmt.format(new Date(sec * 1000));
-  }
-  function whenShort(sec) {
-    if (!sec) return 'never';
-    return fmtShort.format(new Date(sec * 1000));
-  }
+  function when(sec) { return sec ? fmt.format(new Date(sec * 1000)) : '—'; }
+  function whenShort(sec) { return sec ? fmtShort.format(new Date(sec * 1000)) : 'never'; }
 
-  function setMsg(text) {
+  function setMsg(text, ok) {
     els.gateMsg.hidden = !text;
     els.gateMsg.textContent = text || '';
+    els.gateMsg.className = 'msg' + (ok ? ' ok' : '');
   }
   function show(which) {
     [els.gate, els.panel, els.blocked, els.failure].forEach(function (s) { s.hidden = s !== which; });
@@ -256,6 +422,17 @@
     show(els.failure);
   }
 
+  function selectTab(which) {
+    var content = which === 'content';
+    els.tabAccounts.setAttribute('aria-selected', String(!content));
+    els.tabContent.setAttribute('aria-selected', String(content));
+    els.paneAccounts.hidden = content;
+    els.paneContent.hidden = !content;
+  }
+  els.tabAccounts.addEventListener('click', function () { selectTab('accounts'); });
+  els.tabContent.addEventListener('click', function () { selectTab('content'); });
+
+  /* ---------------------------------------------------------- accounts */
   function identity(user) {
     if (!user) return;
     var email = user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '';
@@ -273,7 +450,8 @@
     var td = document.createElement('td');
     var wrap = document.createElement('div'); wrap.className = 'u';
     if (u.avatar) {
-      var img = document.createElement('img'); img.src = u.avatar; img.alt = ''; img.loading = 'lazy'; img.width = 30; img.height = 30;
+      var img = document.createElement('img');
+      img.src = u.avatar; img.alt = ''; img.loading = 'lazy'; img.width = 28; img.height = 28;
       wrap.appendChild(img);
     }
     var box = document.createElement('div');
@@ -284,21 +462,41 @@
 
     var mail = document.createElement('td'); mail.className = 'mail'; mail.textContent = u.email || '—';
     tr.appendChild(mail);
-
     var joined = document.createElement('td'); joined.className = 'num'; joined.textContent = when(u.created);
     tr.appendChild(joined);
-
     var seen = document.createElement('td'); seen.className = 'num'; seen.textContent = whenShort(u.lastSeen);
     tr.appendChild(seen);
 
-    var state = document.createElement('td');
+    var st = document.createElement('td');
     var pill = document.createElement('span');
     if (u.banned) { pill.className = 'pill warn'; pill.textContent = 'Banned'; }
     else if (u.verified) { pill.className = 'pill ok'; pill.textContent = 'Verified'; }
     else { pill.className = 'pill'; pill.textContent = 'Unverified'; }
-    state.appendChild(pill);
-    tr.appendChild(state);
+    st.appendChild(pill); tr.appendChild(st);
     return tr;
+  }
+
+  /* search and sort are client-side: the list is already in the page */
+  function paintUsers() {
+    if (!data) return;
+    var q = (els.userSearch.value || '').trim().toLowerCase();
+    var list = data.users.filter(function (u) {
+      if (!q) return true;
+      return (String(u.name || '') + ' ' + String(u.email || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    var how = els.userSort.value;
+    list.sort(function (a, b) {
+      if (how === 'old') return (a.created || 0) - (b.created || 0);
+      if (how === 'name') return String(a.name || a.email || '').localeCompare(String(b.name || b.email || ''));
+      if (how === 'seen') return (b.lastSeen || 0) - (a.lastSeen || 0);
+      return (b.created || 0) - (a.created || 0);
+    });
+    els.rows.textContent = '';
+    list.forEach(function (u) { els.rows.appendChild(row(u)); });
+    els.empty.hidden = list.length > 0;
+    if (!list.length && q) els.empty.textContent = 'No account matches “' + els.userSearch.value.trim() + '”.';
+    else els.empty.textContent = 'No accounts yet. The first sign-up will appear here.';
+    els.count.textContent = '· ' + list.length + ' shown';
   }
 
   function render(d) {
@@ -307,49 +505,360 @@
     $('sWeek').textContent = d.stats.newThisWeek;
     $('sActive').textContent = d.stats.activeCapped ? d.stats.active + '+' : d.stats.active;
     $('sVerified').textContent = d.stats.verified;
-    els.count.textContent = '· ' + d.users.length + ' shown';
-    els.rows.textContent = '';
-    d.users.forEach(function (u) { els.rows.appendChild(row(u)); });
-    els.empty.hidden = d.users.length > 0;
+    paintUsers();
     els.stamp.textContent = 'Read ' + new Intl.DateTimeFormat(undefined, {
       dateStyle: 'medium', timeStyle: 'short'
     }).format(new Date(d.fetchedAt));
     show(els.panel);
   }
 
-  async function load() {
+  function loadUsers() {
     els.refresh.disabled = true;
-    try {
-      var token = await A.token();
+    return Promise.resolve(A ? A.token() : '').then(function (token) {
       if (!token) throw new Error('no session');
-      var res = await fetch(window.CLERK_ADMIN_API || 'api/admin', {
+      return fetch(window.CLERK_ADMIN_API || 'api/admin', {
         headers: { Authorization: 'Bearer ' + token },
         cache: 'no-store'
       });
-      /* GitHub Pages serves files and nothing else, so a static deployment
-         answers this with an HTML 404. Say that plainly instead of showing a
-         JSON parse failure to the one person who can fix it. */
+    }).then(function (res) {
       var type = res.headers.get('content-type') || '';
       if (res.status === 404 || type.indexOf('json') === -1) {
+        throw new Error('files-only');
+      }
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (res.status === 401) throw new Error('Your session expired. Sign in again.');
+        if (res.status === 403) { show(els.blocked); return null; }
+        if (res.status === 503) throw new Error(body.message || 'Set CLERK_SECRET_KEY in Vercel and redeploy.');
+        if (!res.ok) throw new Error(body.error === 'clerk_unreachable' ? 'Clerk’s API did not answer. Try again in a moment.' : 'Unexpected response (' + res.status + ')');
+        render(body);
+        return body;
+      });
+    }).catch(function (err) {
+      if (err && err.message === 'files-only') {
         failure('The register needs the server function', 'This deployment only serves files, so api/admin does not exist here. Open the Vercel deployment of this repository, or set window.CLERK_ADMIN_API to one before this script.');
-        return;
+      } else {
+        failure('The register could not load', err && err.message ? err.message : 'Unknown error.');
       }
-      var body = await res.json().catch(function () { return {}; });
-      if (res.status === 401) throw new Error('Your session expired. Sign in again.');
-      if (res.status === 403) { show(els.blocked); return; }
-      if (res.status === 503) {
-        failure('One environment variable is missing', body.message || 'Set CLERK_SECRET_KEY in Vercel and redeploy.');
-        return;
-      }
-      if (!res.ok) throw new Error(body.error === 'clerk_unreachable' ? 'Clerk’s API did not answer. Try again in a moment.' : 'Unexpected response (' + res.status + ')');
-      render(body);
-    } catch (err) {
-      failure('The register could not load', err && err.message ? err.message : 'Unknown error.');
-    } finally {
-      els.refresh.disabled = false;
+    }).then(function (v) { els.refresh.disabled = false; return v; });
+  }
+
+  /* ----------------------------------------------------------- content */
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).catch(function () { return null; });
+  }
+
+  function field(f) {
+    var wrap = document.createElement('div');
+    wrap.className = 'field' + (f.wide || f.t === 'area' ? ' wide' : '');
+    wrap.setAttribute('data-key', f.k);
+
+    var label = document.createElement('label');
+    label.textContent = f.l;
+    var hint = document.createElement('em');
+    hint.textContent = f.k;
+    label.appendChild(hint);
+    wrap.appendChild(label);
+
+    var el;
+    if (f.t === 'area') {
+      el = document.createElement('textarea');
+      el.rows = 3;
+    } else {
+      el = document.createElement('input');
+      el.type = 'text';
+      if (f.t === 'url') el.type = 'url';
+      el.spellcheck = f.t !== 'url';
+    }
+    el.id = 'fld-' + f.k;
+    label.setAttribute('for', el.id);
+    el.maxLength = 900;
+    el.addEventListener('input', function () { onEdit(f.k, el); });
+    wrap.appendChild(el);
+    inputs[f.k] = el;
+
+    var len = document.createElement('span');
+    len.className = 'len';
+    len.textContent = '0';
+    wrap.appendChild(len);
+    el._len = len;
+    return wrap;
+  }
+
+  function buildForm() {
+    els.groups.textContent = '';
+    SCHEMA.forEach(function (group) {
+      var box = document.createElement('section');
+      box.className = 'group';
+      var head = document.createElement('header');
+      var h = document.createElement('h3'); h.textContent = group.title;
+      var note = document.createElement('span'); note.textContent = group.note || '';
+      head.appendChild(h); head.appendChild(note);
+      box.appendChild(head);
+
+      var fields = document.createElement('div');
+      fields.className = 'fields';
+      group.fields.forEach(function (f) { fields.appendChild(field(f)); });
+      box.appendChild(fields);
+      els.groups.appendChild(box);
+    });
+
+    /* the one scene setting worth a control: how much snow falls */
+    var box = document.createElement('section');
+    box.className = 'group';
+    var head = document.createElement('header');
+    var h = document.createElement('h3'); h.textContent = 'Scene';
+    var note = document.createElement('span'); note.textContent = 'Snowfall density — applies on next load';
+    head.appendChild(h); head.appendChild(note);
+    box.appendChild(head);
+    var wrap = document.createElement('div');
+    wrap.className = 'fields';
+    var f = document.createElement('div');
+    f.className = 'field wide';
+    var label = document.createElement('label');
+    label.textContent = 'Snowfall';
+    var hint = document.createElement('em'); hint.textContent = 'settings.snow';
+    label.appendChild(hint);
+    f.appendChild(label);
+    var rowEl = document.createElement('div');
+    rowEl.className = 'slider-row';
+    snowInput = document.createElement('input');
+    snowInput.type = 'range'; snowInput.min = '0'; snowInput.max = '100'; snowInput.step = '5';
+    snowInput.id = 'fld-snow';
+    snowValue = document.createElement('span');
+    snowValue.className = 'val';
+    snowInput.addEventListener('input', function () {
+      snowLevel = Number(snowInput.value) / 100;
+      snowValue.textContent = snowInput.value + '% — ' + (snowLevel === 0 ? 'no snowfall' : snowLevel < .5 ? 'light' : snowLevel < .9 ? 'steady' : 'heavy');
+      markDirty();
+    });
+    rowEl.appendChild(snowInput); rowEl.appendChild(snowValue);
+    f.appendChild(rowEl);
+    wrap.appendChild(f);
+    box.appendChild(wrap);
+    els.groups.appendChild(box);
+  }
+
+  function onEdit(key, el) {
+    state[key] = el.value;
+    el.closest('.field').classList.toggle('changed', (defaults && defaults[key] || '') !== el.value);
+    markDirty();
+  }
+
+  function markDirty() {
+    els.pubState.classList.add('dirty');
+    els.pubStateText.textContent = 'Unsaved changes in this browser';
+  }
+
+  function setField(key, value) {
+    var el = inputs[key];
+    if (!el) return;
+    el.value = value == null ? '' : value;
+    if (el._len) el._len.textContent = String(el.value.length);
+    el.closest('.field').classList.toggle('changed', (defaults && defaults[key] || '') !== el.value);
+    state[key] = el.value;
+  }
+
+  function applyAll(copy) {
+    SCHEMA.forEach(function (g) {
+      g.fields.forEach(function (f) {
+        setField(f.k, copy[f.k] != null ? copy[f.k] : (defaults ? defaults[f.k] : ''));
+      });
+    });
+  }
+
+  function collect() {
+    var copy = {};
+    SCHEMA.forEach(function (g) {
+      g.fields.forEach(function (f) {
+        var v = (inputs[f.k] && inputs[f.k].value || '').trim();
+        if (v) copy[f.k] = v;
+      });
+    });
+    return copy;
+  }
+
+  function readDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      return d && typeof d === 'object' ? d : null;
+    } catch (e) { return null; }
+  }
+
+  function loadContent() {
+    return Promise.all([getJSON('content.defaults.json'), getJSON('content.json')])
+      .then(function (res) {
+        defaults = (res[0] && res[0].copy) || {};
+        live = res[1] || null;
+        var published = (live && live.copy) || {};
+        var base = {};
+        Object.keys(defaults).forEach(function (k) { base[k] = defaults[k]; });
+        Object.keys(published).forEach(function (k) { base[k] = published[k]; });
+        applyAll(base);
+        snowLevel = live && live.settings && typeof live.settings.snow === 'number' ? live.settings.snow : 1;
+        snowInput.value = String(Math.round(snowLevel * 100));
+        snowValue.textContent = snowInput.value + '% — ' + (snowLevel === 0 ? 'no snowfall' : snowLevel < .5 ? 'light' : snowLevel < .9 ? 'steady' : 'heavy');
+
+        var draft = readDraft();
+        if (draft && draft.copy) {
+          applyAll(draft.copy);
+          if (draft.settings && typeof draft.settings.snow === 'number') {
+            snowLevel = draft.settings.snow;
+            snowInput.value = String(Math.round(snowLevel * 100));
+          }
+          els.pubState.classList.add('dirty');
+          els.pubStateText.textContent = 'Draft restored — not published';
+        } else if (!live) {
+          els.pubState.classList.remove('dirty');
+          els.pubStateText.textContent = 'No content.json yet — the page is showing its own copy';
+        } else {
+          els.pubState.classList.remove('dirty');
+          els.pubStateText.textContent = 'Live' + (live.updated ? ' · published ' + new Intl.DateTimeFormat(undefined, {
+            dateStyle: 'medium', timeStyle: 'short'
+          }).format(new Date(live.updated)) : '');
+        }
+      });
+  }
+
+  function payload() {
+    return { version: 1, copy: collect(), settings: { snow: snowLevel } };
+  }
+
+  /* every message that reaches the log is either ours or escaped: the publish
+     endpoint can echo a GitHub error string back */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function note(html, ok) {
+    els.log.className = 'log on' + (ok ? ' ok' : '');
+    els.log.innerHTML = html;
+  }
+
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload()));
+      els.pubState.classList.add('dirty');
+      els.pubStateText.textContent = 'Draft saved in this browser — not published';
+      note('Draft saved. <b>Preview draft</b> shows it in the real page; <b>Publish</b> makes it live.', true);
+    } catch (e) {
+      note('<span class="err">This browser refused the draft (storage full or blocked).</span>');
     }
   }
 
+  function checkLinks(copy) {
+    var bad = [];
+    ['link.wa', 'link.call', 'link.email'].forEach(function (k) {
+      if (copy[k] && !PROTO.test(copy[k])) bad.push(k);
+    });
+    return bad;
+  }
+
+  function publish() {
+    var body = payload();
+    var bad = checkLinks(body.copy);
+    if (bad.length) {
+      note('<span class="err">These links need to start with https://, mailto: or tel: — ' +
+        esc(bad.join(', ')) + '</span>');
+      return;
+    }
+    els.publish.disabled = true;
+    note('Publishing…');
+    Promise.resolve(A.token()).then(function (token) {
+      if (!token) throw new Error('Session expired — sign in again.');
+      return fetch('api/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+        body: JSON.stringify(body)
+      });
+    }).then(function (res) {
+      var type = res.headers.get('content-type') || '';
+      if (res.status === 404 || type.indexOf('json') === -1) {
+        note('This deployment only serves files, so <b>api/content</b> does not exist here. ' +
+          'Use <b>Download JSON</b> and commit it, or open the Vercel deployment.');
+        return null;
+      }
+      return res.json().catch(function () { return {}; }).then(function (b) {
+        if (res.status === 401) throw new Error('Session expired — sign in again.');
+        if (res.status === 403) throw new Error('This address is not the owner.');
+        if (res.status === 503) throw new Error(b.message || 'The publish endpoint is not configured.');
+        if (res.status === 409) throw new Error(b.message || 'content.json changed elsewhere. Reload and re-apply.');
+        if (!res.ok) throw new Error(b.message || ('Publish failed (' + res.status + ')'));
+        /* The draft has served its purpose: what it held is now published, and
+           leaving it behind would make the next visit report "draft restored"
+           over live content. The fields on screen already hold the published
+           values, so nothing is re-fetched here. */
+        localStorage.removeItem(DRAFT_KEY);
+        els.pubState.classList.remove('dirty');
+        els.pubStateText.textContent = 'Live · published just now';
+        note('Published <b>' + (b.keys || Object.keys(body.copy).length) + '</b> fields in one commit' +
+          (b.commit ? ' — <b>' + esc(String(b.commit).slice(0, 7)) + '</b>' : '') +
+          '. The page picks it up on the next load.', true);
+        return b;
+      });
+    }).catch(function (err) {
+      note('<span class="err">' + esc(err && err.message ? err.message : 'Publish failed.') + '</span>');
+    }).then(function () { els.publish.disabled = false; });
+  }
+
+  els.draft.addEventListener('click', saveDraft);
+  els.publish.addEventListener('click', publish);
+  els.preview.addEventListener('click', function () {
+    saveDraft();
+    window.open('/', '_blank', 'noopener');
+  });
+  els.download.addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(payload(), null, 2) + '\n'], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'content.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  els.copyJson.addEventListener('click', function () {
+    var text = JSON.stringify(payload(), null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        note('JSON copied — paste it into <b>content.json</b> in the repository to publish without Vercel.', true);
+      }, function () { note('<span class="err">Could not read the clipboard.</span>'); });
+    } else {
+      note('<span class="err">Clipboard unavailable in this browser.</span>');
+    }
+  });
+  els.loadLive.addEventListener('click', function () {
+    localStorage.removeItem(DRAFT_KEY);
+    loadContent().then(function () {
+      els.pubStateText.textContent = 'Reloaded from the site';
+      note('Draft discarded; the fields now match the live content.json.', true);
+    });
+  });
+  els.userSearch.addEventListener('input', paintUsers);
+  els.userSort.addEventListener('change', paintUsers);
+  els.refresh.addEventListener('click', loadUsers);
+  els.export.addEventListener('click', function () {
+    if (!data) return;
+    var esc = function (v) {
+      var s = String(v == null ? '' : v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var lines = [['name', 'email', 'clerk_id', 'joined', 'last_sign_in', 'verified', 'banned'].join(',')];
+    data.users.forEach(function (u) {
+      lines.push([u.name, u.email, u.id, when(u.created), whenShort(u.lastSeen), u.verified, u.banned].map(esc).join(','));
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'accounts-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  /* --------------------------------------------------------------- auth */
   async function gate() {
     A = window.HimachalAuth;
     if (!A) return failure('Clerk is not configured', 'assets/kage/clerk-boot.js did not load.');
@@ -373,9 +882,21 @@
       return;
     }
     identity(user);
-    if (adminUser) { setMsg(''); load(); }
-    else show(els.blocked);
+    if (!adminUser) { show(els.blocked); return; }
+    setMsg('');
+    show(els.panel);
+    /* the form is built once: a Clerk state change must not throw away edits */
+    if (!els.groups.childElementCount) {
+      buildForm();
+      loadContent();
+    }
+    if (!data) loadUsers();
   }
+
+  /* A draft left in this browser is what the page would show the owner on a
+     preview, so say so before they overwrite it. */
+  var leftover = readDraft();
+  if (leftover) setMsg('A draft from an earlier visit is still in this browser. Restore or discard it under Content.');
 
   els.signIn.addEventListener('click', function () {
     A = A || window.HimachalAuth;
@@ -396,36 +917,16 @@
 
   els.switch.addEventListener('click', function () {
     if (!clerk) return;
-    clerk.signOut().then(function () {
-      clerk.openSignIn({ appearance: A.appearance });
-    });
+    clerk.signOut().then(function () { clerk.openSignIn({ appearance: A.appearance }); });
   });
 
   els.signOut.addEventListener('click', function () {
     if (clerk) clerk.signOut().then(function () { location.reload(); });
   });
 
-  els.refresh.addEventListener('click', load);
   els.retry.addEventListener('click', function () {
-    if (adminUser) load(); else gate();
-  });
-
-  els.export.addEventListener('click', function () {
-    if (!data) return;
-    var esc = function (v) {
-      var s = String(v == null ? '' : v);
-      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    };
-    var lines = [['name', 'email', 'clerk_id', 'joined', 'last_sign_in', 'verified', 'banned'].join(',')];
-    data.users.forEach(function (u) {
-      lines.push([u.name, u.email, u.id, when(u.created), whenShort(u.lastSeen), u.verified, u.banned].map(esc).join(','));
-    });
-    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'accounts-' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    if (adminUser) { loadUsers(); return; }
+    gate();
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gate);

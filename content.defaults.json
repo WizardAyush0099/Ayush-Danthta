@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "copy": {
+    "hero.eyebrow": "Chapter 01 — The Ridge",
+    "hero.line1": "Design that",
+    "hero.line2": "holds its",
+    "hero.line3": "ground.",
+    "hero.sub": "Ayush Danthta — designer and developer in Shimla. Interfaces, motion and 3D built with the patience of a mountain temple.",
+    "atmos.heading": "Thin air, long shadows, a room that breathes.",
+    "atmos.lead": "I am Ayush Danthta — a designer and developer working out of Shimla, in the Himalaya. I build interfaces, motion and 3D for people who would rather be remembered than merely clicked.",
+    "atmos.body": "Atmosphere is the part of the work nobody can name: the weight of a shadow, the half-second a surface takes to settle, the silence between a click and its answer. I start there and draw the structure around it — type, timing and light, until a screen feels like a place rather than a page.",
+    "portrait.name": "Ayush Danthta",
+    "portrait.place": "Shimla — Himachal Pradesh",
+    "portrait.blurb": "Designer, developer and motion. Interfaces, 3D, and the quiet mechanics of attention.",
+    "forest.heading": "Five things the deodar taught the interface.",
+    "forest.sub": "The deodar grows slowly, holds the slope, and gives the valley its shade. Every rule I build by came out of walking under it — not out of a design system.",
+    "forest.l1t": "Deep roots",
+    "forest.l1b": "The frame has to carry the whole tree before the first branch is drawn.",
+    "forest.l2t": "Borrowed scenery",
+    "forest.l2b": "Composing with a mountain you will never own — and letting it stay the hero.",
+    "forest.l3t": "Weathering",
+    "forest.l3b": "Deodar silvering in the rain. Surfaces should age, not peel.",
+    "forest.l4t": "Lantern light",
+    "forest.l4b": "One warm source decides the scale of everything around it. So does one accent.",
+    "forest.l5t": "Clearings",
+    "forest.l5b": "Where the eye is allowed to stop. Space is the loudest thing you can draw.",
+    "arrival.heading": "Arrival",
+    "arrival.body": "The ridge does not close behind you. Take the climb whenever the noise gets loud — it is always the same path, and never the same light.",
+    "arrival.cta": "Start a project",
+    "contact.title": "Tell me what you are building.",
+    "contact.lead": "WhatsApp is the fastest way to reach me — usually the same day. Calls welcome between 10:00 and 19:00 IST.",
+    "contact.wa": "+91 83530 11030",
+    "contact.call": "+91 83530 11030",
+    "contact.email": "ayushdanthta@gmail.com",
+    "link.wa": "https://wa.me/918353011030?text=Hi%20Ayush%2C%20I%27d%20like%20to%20start%20a%20project.",
+    "link.call": "tel:+918353011030",
+    "link.email": "mailto:ayushdanthta@gmail.com?subject=Project%20enquiry",
+    "footer.copy": "© 2026 Ayush Danthta"
+  },
+  "settings": {
+    "snow": 1
+  }
+}

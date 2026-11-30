@@ -24,6 +24,7 @@ Any static server works. Debug query parameters:
 | `?q=low` | Half the trees, sprays, leaves and particles; no MSAA |
 | `?dpr=1.4` | Cap device pixel ratio |
 | `?post=0` | Skip bloom and the composite pass |
+| `?detail=0` | Skip the HD detail layer: the court surface, the star dome, the snow range, the snow field on the paving and the lamps on the stair |
 
 ## How the page is built
 
@@ -75,10 +76,48 @@ On the page the print is stacked with a second, brighter copy revealed through a
 mask that follows the pointer, plus a small counter-rotation — the cursor
 behaves like a lantern crossing the photograph.
 
+## Contact
+
+`Start a project` in the closing chapter opens a card rather than a mail
+client: WhatsApp (+91 83530 11030) first with the number in view, then the
+same number as a call link, then the address. The trigger keeps its `mailto:`,
+so the page still emails without JavaScript. The footer carries the number
+too.
+
+## The environment
+
+The world is detailed in layers, and every layer is paid for in assets rather
+than in draw calls:
+
+- **The court.** A dressed-slate albedo, normal and roughness map, generated
+  once at build time and tiled at true flagstone scale — the flags, the moss in
+the joints, the needle litter and the chipped corners are the same three
+  texture slots the floor material already sampled.
+- **The snow range.** Two alpha planes behind the deodar belt: a hard crest, a
+  ragged snow line and gullies cut down the face, with fog off so a range at a
+  hundred metres does not come back as a pale band of fog colour.
+- **The stars.** A dome of points with a twinkle in the vertex shader, instead
+  of the 512 px star field baked into the sky gradient.
+- **Winter on the building.** Snow lying on every pent, on the terrace parapet
+  and on the gate roof (merged into one buffer), and a fringe of icicles under
+  the eaves (one instanced cone buffer).
+- **The lamps.** Brass diyas down both cheeks of the flight, with flames in a
+  single additive points buffer. No extra lights: the temple's own lamps still
+  do the lighting.
+
+New geometry joins an existing merged group or shares one instanced buffer, so
+the whole layer is a handful of draw calls. `?detail=0` removes it if a device
+still struggles, and the resolution governor in the engine keeps trading pixels
+for frame rate underneath either way.
+
 ## Accounts and the admin register
 
-The nav carries Clerk's account control (`Sign in`, then the avatar). It is
-loaded lazily from the instance's own frontend API host by
+The nav carries Clerk's account control: `Sign in`, then the avatar, which
+opens a small menu holding the account settings, sign-out, and — for Ayush's
+verified address only — the admin register. The register used to sit inline in
+the nav and was hidden below 1080 px, so it could not be reached on a phone;
+the menu replaces that with one control at every width. Clerk is loaded lazily
+from the instance's own frontend API host by
 `assets/kage/clerk-boot.js` after the scene has started, so nothing third-party
 delays the first paint.
 
@@ -111,6 +150,41 @@ To change who may open the register, edit `ADMIN_EMAIL` in `api/admin.mjs` and
 `assets/kage/clerk-boot.js` together. To hide the admin link but keep the page,
 remove the `href` — but the API check is the real gate, not the link.
 
+## Editing the site without touching code
+
+`admin.html` opens on two tabs: **Accounts** (the Clerk register, with search,
+sort and CSV export) and **Content** — every headline, paragraph, lesson,
+contact number and link on the page, plus the snowfall density.
+
+The page's own copy is still markup, so it reads correctly with JavaScript off.
+Each editable element carries `data-cms="key"`; `assets/kage/content.js` reads
+`content.json` from the site root and paints the published values over those
+defaults.
+
+- **Save draft** writes to `localStorage` in this browser.
+- **Preview draft** opens the site in a new tab, where the draft is applied —
+  the real scene, before anything is published.
+- **Publish** posts the content to `api/content.mjs`, which verifies the Clerk
+  session and the owner address, sanitises the map (known key shape, strings
+  only, 900 characters) and commits `content.json` to this repository through
+  the GitHub API. The page reads that file at runtime, so the change is live on
+  the next load — no rebuild, no upload.
+- **Download JSON** / **Copy JSON** are the fallback when the endpoint is not
+  configured: commit the file yourself and the site picks it up the same way.
+
+| Variable | Where | Value |
+|---|---|---|
+| `GITHUB_TOKEN` | Vercel → Settings → Environment Variables | Fine-grained token for this repository, **Contents: read and write** |
+| `GITHUB_REPO` | optional | defaults to `WizardAyush0099/Ayush-Danthta` |
+| `GITHUB_BRANCH` | optional | defaults to `main` |
+
+`content.defaults.json` is generated (it is what the page ships with, and what
+the editor shows as the default); `content.json` is the data the owner
+publishes, and `tools/theme_kage.py` seeds it once and never overwrites it.
+
+`python3 tools/theme_kage.py` therefore does not undo published copy: it only
+writes `content.defaults.json` and leaves `content.json` alone.
+
 The site deploys as a static project with one Vercel Node function: no build
 command, no framework preset required. On a files-only host such as GitHub Pages
 the portfolio and sign-in work, but `api/admin` does not exist, so the register
@@ -129,6 +203,14 @@ loaded before `admin.html`'s module script.
   exercised on the preview host.
 - The admin endpoint was smoke-tested for its `503` (no secret) and `401`
   (bad token) paths; a full signed-in read needs the deployed secret key.
+- The environment layer was checked in a WebGL browser: the star dome, both
+  snow ranges, the snow field, the lamps and 900 snowfall points are all in
+  `window.__kage.WORLD`, with no shader or script errors.
+- The content layer was checked end to end in a browser: a value changed in
+  `content.json` reached the page — including the hero headline, which the
+  engine's word-reveal rewrites into spans.
+- Publishing itself needs `GITHUB_TOKEN` deployed; the dashboard's
+  `404`/`503` paths were exercised instead.
 
 ## Known limits
 
