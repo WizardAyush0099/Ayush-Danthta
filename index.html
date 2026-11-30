@@ -1734,7 +1734,7 @@ function texWall() {
    two-hundred-millisecond stall on a mid-range phone; at the distance this
    court is seen, the difference is invisible and the stall is not. */
 function texCourtHD() {
-  const W = LOW ? 640 : 1024;
+  const W = LOW ? 896 : 1024;
   const c = cvs(W, W), x = c.getContext('2d');
   const rnd = mulberry32(1901), n = noise2D(1901);
   const COLS = 3, ROWS = 4, CW = W / COLS, CH = W / ROWS;
@@ -1828,7 +1828,7 @@ function texCourtHD() {
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 
   /* ---- height: joints recessed, flags domed, moss standing up --------- */
-  const HW = LOW ? 320 : 512;
+  const HW = LOW ? 448 : 512;
   const h = cvs(HW, HW), hx = h.getContext('2d');
   hx.fillStyle = '#8e8e8e'; hx.fillRect(0, 0, HW, HW);
   hx.globalAlpha = .5; hx.drawImage(fbmCanvas(160, 160, 1913, 4, 5, 1.2), 0, 0, HW, HW);
@@ -1861,7 +1861,7 @@ function texCourtHD() {
    one fbm field, so the sheet has soft edges and a few bare islands without a
    mask texture per patch. */
 function texFrost() {
-  const S = LOW ? 192 : 320;
+  const S = LOW ? 288 : 320;
   const c = cvs(S, S), x = c.getContext('2d');
   const img = x.createImageData(S, S), d = img.data, n = noise2D(3301);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
@@ -1954,7 +1954,7 @@ function texStar() {
 }
 function buildStars() {
   if (!WANT_HD) return;
-  const N = LOW ? 380 : 1050;
+  const N = LOW ? 760 : 1050;
   const pos = new Float32Array(N * 3), siz = new Float32Array(N), ph = new Float32Array(N);
   const rnd = mulberry32(77), R = 150;
   for (let i = 0; i < N; i++) {
@@ -2007,7 +2007,7 @@ function buildSnowField() {
      fragments is the costliest surface in the scene. Snow has no specular
      worth the difference. */
   const mat = new THREE.MeshLambertMaterial({
-    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 4 }),
+    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 8 }),
     transparent: true, depthWrite: false,
     color: 0xdfe9ee, opacity: .62
   });
@@ -3098,13 +3098,13 @@ const LOW = HI === 'low';
 const WANT_HD = qs('detail', '1') !== '0';
 const WANT_POST    = qs('post', '1') !== '0';
 const WANT_SHADOW  = qs('shadow', LOW ? '0' : '1') !== '0';
-const DPR_CAP      = qn('dpr', LOW ? 1.0 : 1.35);
+const DPR_CAP      = qn('dpr', 2);
 /* the renderer trades resolution for frame rate on its own — the scene is
    fill-bound (five big alpha-blended veils plus a bloom chain), so pixels
    are the only knob worth turning on unknown hardware */
 /* start a little under full resolution: the first flick is the one the eye
    judges, and the governor needs a couple of seconds to learn the hardware */
-const PERF = { scale: HI === 'low' ? .88 : 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
+const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
 
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
@@ -3353,8 +3353,8 @@ function buildShell() {
   /* floor + podium */
   const fT = texCourtHD();
   const floorMat = new THREE.MeshStandardMaterial({
-    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 4 }),
-    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 4 }),
+    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 8 }),
+    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 8 }),
     roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [9, 9], srgb: false }),
     normalScale: new THREE.Vector2(.55, .55),
     /* The court used to carry a planar mirror and this was tuned to feed it —
@@ -3377,8 +3377,8 @@ function buildShell() {
      the reflection buffer sample itself. It is also deliberately matte — with
      the floor's metalness the forty risers strobed as the camera drifted. */
   const platMat = new THREE.MeshStandardMaterial({
-    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 4 }),
-    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 4 }),
+    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 8 }),
+    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 8 }),
     normalScale: new THREE.Vector2(.34, .34), roughness: .92, metalness: .02, color: 0x606b6a
   });
   /* the podium the hall stands on */
@@ -6388,8 +6388,8 @@ function frame(now) {
     if (PERF.n >= 40 || PERF.acc > .9) {
       const avg = PERF.acc / PERF.n; PERF.acc = 0; PERF.n = 0;
       const was = PERF.scale;
-      if (avg > .019) PERF.scale = Math.max(.5, PERF.scale * (avg > .042 ? .62 : .82));
-      else if (avg < .0125 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .06);
+      if (avg > .019) PERF.scale = Math.max(.72, PERF.scale * (avg > .042 ? .72 : .88));
+      else if (avg < .0155 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .08);
       /* a step too small to see is still a full target reallocation, and the
          reallocation itself is what the frame after it stalls on */
       if (Math.abs(PERF.scale - was) > .01) resize();

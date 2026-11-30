@@ -2367,19 +2367,20 @@ sub('<script src="assets/kage/clerk-key.js" defer></script>',
     CONTACT_JS + '<script src="assets/kage/clerk-key.js" defer></script>')
 
 # --------------------------------------------------------------- the governor
-# The scene is fill-bound, so the only honest speed lever is pixels. The cap
-# came down from 1.8 to 1.55 (1.2 on the low path): a fifth of the fragments
-# at the same layout, and nothing at this palette is sharp enough to miss it.
-# The governor also reacts sooner — 19 ms is already a dropped frame at 120 Hz
-# and a visible hitch at 60 — and gives resolution back more slowly.
+# The scene is fill-bound, so pixels are the speed lever — but they are also
+# the sharpness lever, and starving them made the page look soft on every 2x
+# and 3x screen: a canvas capped at 1.0 and stretched over a phone panel is a
+# third of its detail. The cap now sits at 2 (full detail on every common
+# panel), and the governor does the adapting instead. It may not take the
+# scale below .72, so a slow device loses resolution without going mushy.
 sub("const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);",
-    "const DPR_CAP      = qn('dpr', LOW ? 1.0 : 1.35);")
+    "const DPR_CAP      = qn('dpr', 2);")
 
 sub('''      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
       else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }''',
     '''      const was = PERF.scale;
-      if (avg > .019) PERF.scale = Math.max(.5, PERF.scale * (avg > .042 ? .62 : .82));
-      else if (avg < .0125 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .06);
+      if (avg > .019) PERF.scale = Math.max(.72, PERF.scale * (avg > .042 ? .72 : .88));
+      else if (avg < .0155 && PERF.scale < 1) PERF.scale = Math.min(1, PERF.scale + .08);
       /* a step too small to see is still a full target reallocation, and the
          reallocation itself is what the frame after it stalls on */
       if (Math.abs(PERF.scale - was) > .01) resize();''')
@@ -2417,7 +2418,7 @@ HD_JS = r'''
    two-hundred-millisecond stall on a mid-range phone; at the distance this
    court is seen, the difference is invisible and the stall is not. */
 function texCourtHD() {
-  const W = LOW ? 640 : 1024;
+  const W = LOW ? 896 : 1024;
   const c = cvs(W, W), x = c.getContext('2d');
   const rnd = mulberry32(1901), n = noise2D(1901);
   const COLS = 3, ROWS = 4, CW = W / COLS, CH = W / ROWS;
@@ -2511,7 +2512,7 @@ function texCourtHD() {
   x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
 
   /* ---- height: joints recessed, flags domed, moss standing up --------- */
-  const HW = LOW ? 320 : 512;
+  const HW = LOW ? 448 : 512;
   const h = cvs(HW, HW), hx = h.getContext('2d');
   hx.fillStyle = '#8e8e8e'; hx.fillRect(0, 0, HW, HW);
   hx.globalAlpha = .5; hx.drawImage(fbmCanvas(160, 160, 1913, 4, 5, 1.2), 0, 0, HW, HW);
@@ -2544,7 +2545,7 @@ function texCourtHD() {
    one fbm field, so the sheet has soft edges and a few bare islands without a
    mask texture per patch. */
 function texFrost() {
-  const S = LOW ? 192 : 320;
+  const S = LOW ? 288 : 320;
   const c = cvs(S, S), x = c.getContext('2d');
   const img = x.createImageData(S, S), d = img.data, n = noise2D(3301);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
@@ -2637,7 +2638,7 @@ function texStar() {
 }
 function buildStars() {
   if (!WANT_HD) return;
-  const N = LOW ? 380 : 1050;
+  const N = LOW ? 760 : 1050;
   const pos = new Float32Array(N * 3), siz = new Float32Array(N), ph = new Float32Array(N);
   const rnd = mulberry32(77), R = 150;
   for (let i = 0; i < N; i++) {
@@ -2690,7 +2691,7 @@ function buildSnowField() {
      fragments is the costliest surface in the scene. Snow has no specular
      worth the difference. */
   const mat = new THREE.MeshLambertMaterial({
-    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 4 }),
+    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 8 }),
     transparent: true, depthWrite: false,
     color: 0xdfe9ee, opacity: .62
   });
@@ -2808,8 +2809,8 @@ sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [7, 7], aniso: 16
     "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [7, 7], srgb: false, aniso: 16 }),\n"
     "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [3.4, 3.4], srgb: false }),\n"
     "    normalScale: new THREE.Vector2(.30, .30),",
-    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 4 }),\n"
-    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 4 }),\n"
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 8 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 8 }),\n"
     "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [9, 9], srgb: false }),\n"
     "    normalScale: new THREE.Vector2(.55, .55),")
 sub("    roughness: .74, metalness: .06, color: 0x69757a",
@@ -2817,8 +2818,8 @@ sub("    roughness: .74, metalness: .06, color: 0x69757a",
 sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], aniso: 16 }),\n"
     "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], srgb: false, aniso: 16 }),\n"
     "    normalScale: new THREE.Vector2(.18, .18), roughness: .93, metalness: .02, color: 0x58636a",
-    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 4 }),\n"
-    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 4 }),\n"
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 8 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 8 }),\n"
     "    normalScale: new THREE.Vector2(.34, .34), roughness: .92, metalness: .02, color: 0x606b6a")
 
 sub("  WORLD.floor = floor; WORLD.floorMat = floorMat;",
@@ -3206,7 +3207,7 @@ sub("    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % 24
 sub("const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };",
     "/* start a little under full resolution: the first flick is the one the eye\n"
     "   judges, and the governor needs a couple of seconds to learn the hardware */\n"
-    "const PERF = { scale: HI === 'low' ? .88 : 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };")
+    "const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };")
 
 OUT.write_text(s, encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)} — {len(s):,} bytes "
