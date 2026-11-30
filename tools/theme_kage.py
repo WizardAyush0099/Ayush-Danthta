@@ -2373,7 +2373,7 @@ sub('<script src="assets/kage/clerk-key.js" defer></script>',
 # The governor also reacts sooner — 19 ms is already a dropped frame at 120 Hz
 # and a visible hitch at 60 — and gives resolution back more slowly.
 sub("const DPR_CAP      = qn('dpr', LOW ? 1.4 : 1.8);",
-    "const DPR_CAP      = qn('dpr', LOW ? 1.2 : 1.55);")
+    "const DPR_CAP      = qn('dpr', LOW ? 1.0 : 1.35);")
 
 sub('''      if (avg > .0230 && PERF.scale > .55) { PERF.scale = Math.max(.55, PERF.scale * (avg > .05 ? .64 : .85)); resize(); }
       else if (avg < .0138 && PERF.scale < 1) { PERF.scale = Math.min(1, PERF.scale + .08); resize(); }''',
@@ -2685,9 +2685,13 @@ function buildStars() {
    A single sheet of old snow lying over the paving, its alpha drawn once. */
 function buildSnowField() {
   if (!WANT_HD) return;
-  const mat = new THREE.MeshStandardMaterial({
-    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 8 }),
-    transparent: true, depthWrite: false, roughness: .82, metalness: 0,
+  /* Lambert, not Standard: this sheet covers most of the lower frame through
+     the first two chapters, and a transparent PBR solve across that many
+     fragments is the costliest surface in the scene. Snow has no specular
+     worth the difference. */
+  const mat = new THREE.MeshLambertMaterial({
+    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 4 }),
+    transparent: true, depthWrite: false,
     color: 0xdfe9ee, opacity: .62
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), mat);
@@ -2804,8 +2808,8 @@ sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [7, 7], aniso: 16
     "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [7, 7], srgb: false, aniso: 16 }),\n"
     "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [3.4, 3.4], srgb: false }),\n"
     "    normalScale: new THREE.Vector2(.30, .30),",
-    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 16 }),\n"
-    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 16 }),\n"
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 4 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 4 }),\n"
     "    roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [9, 9], srgb: false }),\n"
     "    normalScale: new THREE.Vector2(.55, .55),")
 sub("    roughness: .74, metalness: .06, color: 0x69757a",
@@ -2813,8 +2817,8 @@ sub("    roughness: .74, metalness: .06, color: 0x69757a",
 sub("    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], aniso: 16 }),\n"
     "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [3, 1.2], srgb: false, aniso: 16 }),\n"
     "    normalScale: new THREE.Vector2(.18, .18), roughness: .93, metalness: .02, color: 0x58636a",
-    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 16 }),\n"
-    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 16 }),\n"
+    "    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 4 }),\n"
+    "    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 4 }),\n"
     "    normalScale: new THREE.Vector2(.34, .34), roughness: .92, metalness: .02, color: 0x606b6a")
 
 sub("  WORLD.floor = floor; WORLD.floorMat = floorMat;",
@@ -3113,6 +3117,96 @@ if not JSON_PATH.exists():
 sub('<script src="assets/kage/clerk-key.js" defer></script>',
     '<script src="assets/kage/content.js" defer></script>\n'
     '<script src="assets/kage/clerk-key.js" defer></script>')
+
+# =====================================================================
+# Smooth scrolling
+# ---------------------------------------------------------------------
+# The scene is fill-bound and the page is compositor-bound, and both charge
+# for the same thing: a frame while the page is moving. Everything below
+# removes work from that frame and nothing from the picture.
+
+# 1 · no live backdrop blur. The bar's wash sat over the canvas with
+# backdrop-filter: blur(14px), so the compositor re-read and re-blurred the
+# pixels underneath it continuously — the single most expensive effect this
+# page asked for, and nearly invisible against the night sky behind it.
+sub("""  background:rgba(5,7,10,.62);
+  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  opacity:0; transition:opacity .5s linear;""",
+    """  /* no live backdrop blur: over the WebGL canvas it makes the compositor
+     re-read and re-blur the frame on every scroll, and behind the bar is the
+     night sky — the blur was nearly invisible and never free */
+  background:linear-gradient(180deg, rgba(8,12,16,.92), rgba(5,7,10,.78));
+  opacity:0; transition:opacity .5s linear;""")
+
+# 2 · no animated filter on the retiring cut-out stage. An 18 px blur over a
+# full chapter of imagery is a whole-frame repaint per tick on a phone; the
+# fade and drop already read as the layer letting go.
+sub("""  opacity:0; transform:translate3d(0,8vh,0) scale(.98); filter:blur(18px);
+  transition:opacity .68s var(--ease-out),transform .78s var(--ease-out),filter .78s var(--ease-out);""",
+    """  opacity:0; transform:translate3d(0,8vh,0) scale(.94);
+  transition:opacity .68s var(--ease-out),transform .78s var(--ease-out);""")
+
+# 3 · the hero exit wrote a blur filter per scroll event, and wrote inside the
+# event itself. Drop the blur, measure the limit once per resize, and coalesce
+# every write into one pass per frame.
+sub("    { el: $('.peek'),      at: .00, span: .26, blur: 10 },",
+    "    { el: $('.peek'),      at: .00, span: .26 },")
+sub("  ].filter(o => o.el);\n  let on = false;",
+    "  ].filter(o => o.el);\n  let on = false, exitLimit = vpH() * .58;")
+sub("    const t = clamp(scrollY / Math.max(1, vpH() * .58), 0, 1);",
+    "    const t = clamp(scrollY / Math.max(1, exitLimit), 0, 1);")
+sub("      if (o.blur) o.el.style.filter = a > .999 ? '' : 'blur(' + ((1 - a) * o.blur).toFixed(1) + 'px)';\n", "")
+sub("""  addEventListener('scroll', apply, { passive: true });
+  addEventListener('resize', apply, { passive: true });
+  apply();""",
+    """  /* one write pass per frame, whatever the scroll rate: restyling a dozen
+     nodes inside the scroll event keeps the main thread busy exactly when it
+     should be handing frames to the compositor */
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; apply(); });
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', () => { exitLimit = vpH() * .58; schedule(); }, { passive: true });
+  apply();""")
+
+# 4 · the nav handler wrote two classes, then read vpH() for the third — a
+# forced layout on every scroll event. Read the viewport before writing.
+sub("""  window.addEventListener('scroll', () => {
+    const y = scrollY;
+    nav.classList.toggle('stuck', y > 40);""",
+    """  window.addEventListener('scroll', () => {
+    const y = scrollY, vh = vpH();
+    nav.classList.toggle('stuck', y > 40);""")
+sub("      !nav.classList.contains('menu-open') && y > last + 4 && y > vpH() * .8);",
+    "      !nav.classList.contains('menu-open') && y > last + 4 && y > vh * .8);")
+
+# 5 · the card cull ran getComputedStyle over every ancestor of every card on
+# every frame. Cache it for a few frames — a fade takes 0.7 s.
+sub("    if (cardAlpha(C.el) < .995) continue;",
+    "    if (cardAlphaAt(C) < .995) continue;")
+sub("""  return a;
+}
+function renderCards(rt) {""",
+    """  return a;
+}
+function cardAlphaAt(C) {
+  if (C._aAt === undefined || FRAME - C._aAt > 6) { C._a = cardAlpha(C.el); C._aAt = FRAME; }
+  return C._a;
+}
+function renderCards(rt) {""")
+
+# 6 · on a touch device the card views are decoration behind the copy: refresh
+# them on a slower rota, and start the resolution a notch low so the first
+# scroll is smooth while the governor works out what the hardware can do.
+sub("    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % 24 === 0) {",
+    "    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % (COARSE ? 40 : 24) === 0) {")
+sub("const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };",
+    "/* start a little under full resolution: the first flick is the one the eye\n"
+    "   judges, and the governor needs a couple of seconds to learn the hardware */\n"
+    "const PERF = { scale: HI === 'low' ? .88 : 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };")
 
 OUT.write_text(s, encoding="utf-8")
 print(f"wrote {OUT.relative_to(ROOT)} — {len(s):,} bytes "

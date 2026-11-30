@@ -131,8 +131,10 @@ h1,h2,h3{ font-weight:400; margin:0; letter-spacing:-.005em; }
    frame, for as long as the blur took to fade. */
 .nav::before{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:rgba(5,7,10,.62);
-  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  /* no live backdrop blur: over the WebGL canvas it makes the compositor
+     re-read and re-blur the frame on every scroll, and behind the bar is the
+     night sky — the blur was nearly invisible and never free */
+  background:linear-gradient(180deg, rgba(8,12,16,.92), rgba(5,7,10,.78));
   opacity:0; transition:opacity .5s linear;
 }
 .nav.stuck::before{ opacity:1; }
@@ -725,8 +727,8 @@ body[data-layout-footer="b"] .foot-base span:last-child{ text-align:right; }
 .fg .fg-el:nth-child(3){ --fg-delay:180ms; }
 .fg .fg-el:nth-child(4){ --fg-delay:270ms; }
 .fg.fg-retiring .fg-el{
-  opacity:0; transform:translate3d(0,8vh,0) scale(.98); filter:blur(18px);
-  transition:opacity .68s var(--ease-out),transform .78s var(--ease-out),filter .78s var(--ease-out);
+  opacity:0; transform:translate3d(0,8vh,0) scale(.94);
+  transition:opacity .68s var(--ease-out),transform .78s var(--ease-out);
 }
 
 /* Placement is keyed off [data-fg] rather than the section id, because the
@@ -2000,9 +2002,13 @@ function buildStars() {
    A single sheet of old snow lying over the paving, its alpha drawn once. */
 function buildSnowField() {
   if (!WANT_HD) return;
-  const mat = new THREE.MeshStandardMaterial({
-    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 8 }),
-    transparent: true, depthWrite: false, roughness: .82, metalness: 0,
+  /* Lambert, not Standard: this sheet covers most of the lower frame through
+     the first two chapters, and a transparent PBR solve across that many
+     fragments is the costliest surface in the scene. Snow has no specular
+     worth the difference. */
+  const mat = new THREE.MeshLambertMaterial({
+    map: tx(texFrost(), { wrap: THREE.RepeatWrapping, repeat: [4, 4], aniso: 4 }),
+    transparent: true, depthWrite: false,
     color: 0xdfe9ee, opacity: .62
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), mat);
@@ -3092,11 +3098,13 @@ const LOW = HI === 'low';
 const WANT_HD = qs('detail', '1') !== '0';
 const WANT_POST    = qs('post', '1') !== '0';
 const WANT_SHADOW  = qs('shadow', LOW ? '0' : '1') !== '0';
-const DPR_CAP      = qn('dpr', LOW ? 1.2 : 1.55);
+const DPR_CAP      = qn('dpr', LOW ? 1.0 : 1.35);
 /* the renderer trades resolution for frame rate on its own — the scene is
    fill-bound (five big alpha-blended veils plus a bloom chain), so pixels
    are the only knob worth turning on unknown hardware */
-const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
+/* start a little under full resolution: the first flick is the one the eye
+   judges, and the governor needs a couple of seconds to learn the hardware */
+const PERF = { scale: HI === 'low' ? .88 : 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0' };
 
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
@@ -3345,8 +3353,8 @@ function buildShell() {
   /* floor + podium */
   const fT = texCourtHD();
   const floorMat = new THREE.MeshStandardMaterial({
-    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 16 }),
-    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 16 }),
+    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [21, 21], aniso: 4 }),
+    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [21, 21], srgb: false, aniso: 4 }),
     roughnessMap: tx(fT.rough, { wrap: THREE.RepeatWrapping, repeat: [9, 9], srgb: false }),
     normalScale: new THREE.Vector2(.55, .55),
     /* The court used to carry a planar mirror and this was tuned to feed it —
@@ -3369,8 +3377,8 @@ function buildShell() {
      the reflection buffer sample itself. It is also deliberately matte — with
      the floor's metalness the forty risers strobed as the camera drifted. */
   const platMat = new THREE.MeshStandardMaterial({
-    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 16 }),
-    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 16 }),
+    map: tx(fT.map, { wrap: THREE.RepeatWrapping, repeat: [12, 7], aniso: 4 }),
+    normalMap: tx(fT.normal, { wrap: THREE.RepeatWrapping, repeat: [12, 7], srgb: false, aniso: 4 }),
     normalScale: new THREE.Vector2(.34, .34), roughness: .92, metalness: .02, color: 0x606b6a
   });
   /* the podium the hall stands on */
@@ -5977,15 +5985,15 @@ function wireHeroExit() {
   const hero = $('#hero'); if (!hero) return;
   /* at = where in the exit it starts, span = how long it takes to go */
   const seq = [
-    { el: $('.peek'),      at: .00, span: .26, blur: 10 },
+    { el: $('.peek'),      at: .00, span: .26 },
     { el: $('.hero-cue'),  at: .10, span: .30, shift: true },
     ...$$('.chip').map((el, i) => ({ el: el, at: .20 + i * .10, span: .30, shift: true })),
     { el: $('.chapters'),  at: .60, span: .30 },  /* shifting it carries the chips twice */
     { el: $('.hero-side'), at: .70, span: .30 }   /* its transform is the centring -50% */
   ].filter(o => o.el);
-  let on = false;
+  let on = false, exitLimit = vpH() * .58;
   const apply = () => {
-    const t = clamp(scrollY / Math.max(1, vpH() * .58), 0, 1);
+    const t = clamp(scrollY / Math.max(1, exitLimit), 0, 1);
     if (t <= 0) {
       if (!on) return;
       seq.forEach(o => {
@@ -6003,12 +6011,20 @@ function wireHeroExit() {
       const a = 1 - smooth(o.at, o.at + o.span, t);
       o.el.style.opacity = a.toFixed(3);
       if (o.shift) o.el.style.transform = 'translate3d(0,' + ((1 - a) * 15).toFixed(1) + 'px,0)';
-      if (o.blur) o.el.style.filter = a > .999 ? '' : 'blur(' + ((1 - a) * o.blur).toFixed(1) + 'px)';
       o.el.style.pointerEvents = a < .05 ? 'none' : '';
     });
   };
-  addEventListener('scroll', apply, { passive: true });
-  addEventListener('resize', apply, { passive: true });
+  /* one write pass per frame, whatever the scroll rate: restyling a dozen
+     nodes inside the scroll event keeps the main thread busy exactly when it
+     should be handing frames to the compositor */
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; apply(); });
+  };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', () => { exitLimit = vpH() * .58; schedule(); }, { passive: true });
   apply();
 }
 
@@ -6057,12 +6073,12 @@ function wireNav() {
      highlighted Stories. Reading the destination cannot drift. */
   const linkSec = links.map(l => SECS.indexOf(document.querySelector(l.getAttribute('href'))));
   window.addEventListener('scroll', () => {
-    const y = scrollY;
+    const y = scrollY, vh = vpH();
     nav.classList.toggle('stuck', y > 40);
     /* and don't even mark it hidden while the menu is open, or the class lands
        the moment the sheet closes and the bar blinks away under the thumb */
     nav.classList.toggle('hide',
-      !nav.classList.contains('menu-open') && y > last + 4 && y > vpH() * .8);
+      !nav.classList.contains('menu-open') && y > last + 4 && y > vh * .8);
     last = y;
     const a = Math.round(progressFor(y));
     if (a !== activeSec) {
@@ -6213,13 +6229,17 @@ function cardAlpha(el) {
   }
   return a;
 }
+function cardAlphaAt(C) {
+  if (C._aAt === undefined || FRAME - C._aAt > 6) { C._a = cardAlpha(C.el); C._aAt = FRAME; }
+  return C._a;
+}
 function renderCards(rt) {
   if (!CARDS.length) return;
   let drew = false;
   for (let i = 0; i < CARDS.length; i++) {
     const C = CARDS[i], r = C.el.getBoundingClientRect();
     if (r.bottom < -40 || r.top > vpH() + 40 || r.width < 4) continue;
-    if (cardAlpha(C.el) < .995) continue;
+    if (cardAlphaAt(C) < .995) continue;
     /* a card carrying cloth has no background left of its own, so the blit
        would show through the fabric's rounded corners and past its edges */
     if (C.el.classList.contains('on-cloth')) continue;
@@ -6232,7 +6252,7 @@ function renderCards(rt) {
     }
     const buf = cardBuffer(C, r.width, r.height);
     const u = C.cam.userData;
-    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % 24 === 0) {
+    if (C.dirty || Math.abs(u.push - u.want) > .002 || (FRAME + i * 7) % (COARSE ? 40 : 24) === 0) {
       aimCard(C, r.width / r.height);
       renderer.setRenderTarget(buf);
       renderer.clear(true, true, false);
