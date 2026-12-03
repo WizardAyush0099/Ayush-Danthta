@@ -166,6 +166,10 @@
   .slider-row input[type=range]{ width:100%; accent-color:#e9b48a; }
   .slider-row .val{ font-variant-numeric:tabular-nums; font-size:12px; color:#a9b6b0; }
 
+  .hint{ border:1px solid var(--line); border-top:0; padding:12px 16px; font-size:12px; line-height:1.6; color:#93a19b; background:rgba(8,13,16,.35); }
+  .hint b{ color:var(--bone); font-weight:500; }
+  .hint a{ color:#e9b48a; }
+
   /* publish log */
   .log{ border:1px solid var(--line); padding:12px 14px; font-size:12px; color:#a9b6b0; display:none; }
   .log.on{ display:block; }
@@ -294,12 +298,19 @@
             <div class="pubbar">
               <span class="state" id="pubState"><span class="dot"></span><span id="pubStateText">Loading…</span></span>
               <button class="btn ghost" id="loadLive" type="button">Reload live</button>
-              <button class="btn ghost" id="download" type="button">Download JSON</button>
+              <button class="btn ghost" id="download" type="button">Download content.json</button>
               <button class="btn ghost" id="copyJson" type="button">Copy JSON</button>
               <button class="btn ghost" id="ghSetup" type="button">GitHub token</button>
               <button class="btn" id="preview" type="button">Preview draft</button>
               <button class="btn on" id="draft" type="button">Save draft</button>
               <button class="btn red" id="publish" type="button">Publish</button>
+            </div>
+            <div class="hint" id="pubHint">
+              This site is served from GitHub, so there is no server to publish through.
+              <b>Easiest:</b> press <b>Download content.json</b>, then on GitHub press
+              <a href="https://github.com/WizardAyush0099/Ayush-Danthta/edit/main/content.json" target="_blank" rel="noopener">edit content.json</a>,
+              drag the downloaded file onto the page and press <b>Commit changes</b>.
+              <b>One-click:</b> press <b>GitHub token</b> once and <b>Publish</b> commits it for you.
             </div>
             <div class="log" id="log"></div>
             <div id="groups" class="editor"></div>
@@ -349,7 +360,7 @@
     groups: $('groups'), pubState: $('pubState'), pubStateText: $('pubStateText'),
     log: $('log'), publish: $('publish'), draft: $('draft'), preview: $('preview'),
     download: $('download'), copyJson: $('copyJson'), loadLive: $('loadLive'),
-    ghSetup: $('ghSetup'), acctGate: $('acctGate'), acctMsg: $('acctMsg'),
+    ghSetup: $('ghSetup'), pubHint: $('pubHint'), acctGate: $('acctGate'), acctMsg: $('acctMsg'),
     acctLive: $('acctLive'), acctRetry: $('acctRetry')
   };
   var clerk = null, data = null, adminUser = null;
@@ -790,6 +801,7 @@
   var GH_REPO = 'WizardAyush0099/Ayush-Danthta';
   var GH_BRANCH = 'main';
   var GH_KEY = 'kage:gh:token';
+  var GH_EDIT_URL = 'https://github.com/' + GH_REPO + '/edit/' + GH_BRANCH + '/content.json';
 
   function ghToken() {
     try { return localStorage.getItem(GH_KEY) || ''; } catch (e) { return ''; }
@@ -861,8 +873,13 @@
   function publishDirect(body) {
     var token = ghToken() || askGhToken();
     if (!token) {
-      note('<span class="err">Publishing from a files-only host needs a GitHub token in this browser. ' +
-        'Press <b>GitHub token</b> and paste one with Contents: read and write on ' + esc(GH_REPO) + '.</span>');
+      downloadJson();
+      note('There is no server on this host, so nothing was committed yet. Two ways forward:<br>' +
+        '1. <b>Done for you already:</b> content.json was just downloaded — open ' +
+        '<a href="' + GH_EDIT_URL + '" target="_blank" rel="noopener">content.json on GitHub</a>, ' +
+        'drag the file onto the page, press <b>Commit changes</b>.<br>' +
+        '2. Or press <b>GitHub token</b>, paste a fine-grained token with Contents: read and write on ' +
+        esc(GH_REPO) + ', and <b>Publish</b> will commit in one click from then on.');
       return Promise.resolve(null);
     }
     var next = sanitize(body);
@@ -958,13 +975,23 @@
     saveDraft();
     window.open('/', '_blank', 'noopener');
   });
-  els.download.addEventListener('click', function () {
-    var blob = new Blob([JSON.stringify(payload(), null, 2) + '\n'], { type: 'application/json' });
+  /* The zero-setup route: a file that is already in the shape the site and the
+     server both expect, so uploading it to GitHub is the whole publish. */
+  function downloadJson() {
+    var text = JSON.stringify(sanitize(payload()), null, 2) + '\n';
+    var blob = new Blob([text], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'content.json';
+    document.body.appendChild(a);
     a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  els.download.addEventListener('click', function () {
+    downloadJson();
+    note('Downloaded <b>content.json</b> with these edits. Open ' +
+      '<a href="' + GH_EDIT_URL + '" target="_blank" rel="noopener">content.json on GitHub</a>, ' +
+      'drag the file onto the page and press <b>Commit changes</b>. The site updates in about a minute.', true);
   });
   els.copyJson.addEventListener('click', function () {
     var text = JSON.stringify(payload(), null, 2);

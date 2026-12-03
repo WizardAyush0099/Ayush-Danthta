@@ -182,8 +182,13 @@ defaults.
   to `api.github.com`, and the same button can replace or forget it. Both paths
   write the same sanitised shape, so a direct commit and a server commit leave
   an identical file.
-- **Download JSON** / **Copy JSON** remain the manual fallback: commit the file
-  yourself and the site picks it up the same way.
+- **Download content.json** is the zero-setup path and needs no token, no
+  server and no Vercel: it writes the sanitised file the site already reads
+  (`version`, `copy`, `settings`, `updated`), so uploading that one file replaces
+  the publish. On GitHub open `content.json`, drag the download onto the page and
+  press **Commit changes**.
+- If **Publish** finds no token it downloads that file and says the same thing in
+  words, instead of failing. **Copy JSON** stays for pasting by hand.
 
 | Variable | Where | Value |
 |---|---|---|
@@ -225,7 +230,9 @@ for the register, or point the page at one with
   `content.json` reached the page — including the hero headline, which the
   engine's word-reveal rewrites into spans.
 - Publishing itself needs `GITHUB_TOKEN` deployed; the dashboard's
-  `404`/`503` paths were exercised instead.
+  `404`/`503` paths and the no-token download fallback were exercised instead.
+- The downloaded file was parsed back: it is in the same sanitised shape the page
+  and `api/content.mjs` both write, so uploading it is a valid publish.
 
 ## Known limits
 
