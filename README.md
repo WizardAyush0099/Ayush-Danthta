@@ -175,8 +175,15 @@ defaults.
   only, 900 characters) and commits `content.json` to this repository through
   the GitHub API. The page reads that file at runtime, so the change is live on
   the next load — no rebuild, no upload.
-- **Download JSON** / **Copy JSON** are the fallback when the endpoint is not
-  configured: commit the file yourself and the site picks it up the same way.
+- On a files-only host (GitHub Pages) that endpoint does not exist, so the same
+  button commits `content.json` straight from the browser instead, using a
+  fine-grained GitHub token the owner pastes once under **GitHub token**. The
+  token stays in that browser's `localStorage` (`kage:gh:token`), is sent only
+  to `api.github.com`, and the same button can replace or forget it. Both paths
+  write the same sanitised shape, so a direct commit and a server commit leave
+  an identical file.
+- **Download JSON** / **Copy JSON** remain the manual fallback: commit the file
+  yourself and the site picks it up the same way.
 
 | Variable | Where | Value |
 |---|---|---|
@@ -193,10 +200,12 @@ writes `content.defaults.json` and leaves `content.json` alone.
 
 The site deploys as a static project with one Vercel Node function: no build
 command, no framework preset required. On a files-only host such as GitHub Pages
-the portfolio and sign-in work, but `api/admin` does not exist, so the register
-says so and stays empty. Open the Vercel deployment for the register, or point
-the page at one with `window.CLERK_ADMIN_API = 'https://your-app.vercel.app/api/admin'`
-loaded before `admin.html`'s module script.
+the portfolio, sign-in and Content publishing work, but `api/admin` does not
+exist: listing accounts needs a server holding the Clerk secret key, so the
+Accounts tab says so and the Content tab stays open. Open the Vercel deployment
+for the register, or point the page at one with
+`window.CLERK_ADMIN_API = 'https://your-app.vercel.app/api/admin'` loaded before
+`admin.html`'s module script.
 
 ## Checks used
 

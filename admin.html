@@ -244,6 +244,14 @@
       <div class="tabpanels">
         <!-- ------------------------------------------------ accounts -->
         <div id="paneAccounts" role="tabpanel" aria-labelledby="tabAccounts">
+          <div class="gate" id="acctGate" hidden style="margin:0 0 20px">
+            <div>
+              <h2>The account list needs the server function</h2>
+              <p class="msg" id="acctMsg"></p>
+            </div>
+            <div class="row"><button class="btn" id="acctRetry" type="button">Try again</button></div>
+          </div>
+          <div id="acctLive">
           <div class="stats" id="stats">
             <div class="stat"><span>Accounts</span><b id="sTotal">—</b><i>all time</i></div>
             <div class="stat"><span>New</span><b id="sWeek">—</b><i>last seven days</i></div>
@@ -277,6 +285,7 @@
             <span id="stamp">—</span>
             <span>Protected by Clerk · session verified server-side</span>
           </div>
+          </div>
         </div>
 
         <!-- ------------------------------------------------- content -->
@@ -287,6 +296,7 @@
               <button class="btn ghost" id="loadLive" type="button">Reload live</button>
               <button class="btn ghost" id="download" type="button">Download JSON</button>
               <button class="btn ghost" id="copyJson" type="button">Copy JSON</button>
+              <button class="btn ghost" id="ghSetup" type="button">GitHub token</button>
               <button class="btn" id="preview" type="button">Preview draft</button>
               <button class="btn on" id="draft" type="button">Save draft</button>
               <button class="btn red" id="publish" type="button">Publish</button>
@@ -338,7 +348,9 @@
     userSearch: $('userSearch'), userSort: $('userSort'),
     groups: $('groups'), pubState: $('pubState'), pubStateText: $('pubStateText'),
     log: $('log'), publish: $('publish'), draft: $('draft'), preview: $('preview'),
-    download: $('download'), copyJson: $('copyJson'), loadLive: $('loadLive')
+    download: $('download'), copyJson: $('copyJson'), loadLive: $('loadLive'),
+    ghSetup: $('ghSetup'), acctGate: $('acctGate'), acctMsg: $('acctMsg'),
+    acctLive: $('acctLive'), acctRetry: $('acctRetry')
   };
   var clerk = null, data = null, adminUser = null;
 
@@ -422,6 +434,16 @@
     show(els.failure);
   }
 
+  /* The accounts pane is the only part of this page that truly needs a server:
+     listing users takes the Clerk secret key. On a files-only host the Content
+     tab still works, so say what is missing inside that pane rather than
+     replacing the whole page with an error. */
+  function accountsDown(message) {
+    els.acctGate.hidden = false;
+    els.acctLive.hidden = true;
+    els.acctMsg.textContent = message;
+  }
+
   function selectTab(which) {
     var content = which === 'content';
     els.tabAccounts.setAttribute('aria-selected', String(!content));
@@ -501,6 +523,8 @@
 
   function render(d) {
     data = d;
+    els.acctGate.hidden = true;
+    els.acctLive.hidden = false;
     $('sTotal').textContent = d.stats.total;
     $('sWeek').textContent = d.stats.newThisWeek;
     $('sActive').textContent = d.stats.activeCapped ? d.stats.active + '+' : d.stats.active;
@@ -535,9 +559,9 @@
       });
     }).catch(function (err) {
       if (err && err.message === 'files-only') {
-        failure('The register needs the server function', 'This deployment only serves files, so api/admin does not exist here. Open the Vercel deployment of this repository, or set window.CLERK_ADMIN_API to one before this script.');
+        accountsDown('This deployment only serves files, so api/admin does not exist here — and listing accounts needs a server holding the Clerk secret key. Open the Vercel deployment of this repository for the register. The Content tab still works from this page: it commits content.json to GitHub directly.');
       } else {
-        failure('The register could not load', err && err.message ? err.message : 'Unknown error.');
+        accountsDown(err && err.message ? err.message : 'Unknown error.');
       }
     }).then(function (v) { els.refresh.disabled = false; return v; });
   }
@@ -758,6 +782,126 @@
     return bad;
   }
 
+  /* ------------------------------------------------------ direct to GitHub
+     GitHub Pages serves files and nothing else, so api/content does not exist
+     there. The same commit can still be made from this page with a fine-grained
+     token the owner pastes once: it is kept in this browser's storage, sent only
+     to api.github.com, and can be forgotten from the same button. */
+  var GH_REPO = 'WizardAyush0099/Ayush-Danthta';
+  var GH_BRANCH = 'main';
+  var GH_KEY = 'kage:gh:token';
+
+  function ghToken() {
+    try { return localStorage.getItem(GH_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function askGhToken() {
+    var t = window.prompt(
+      'Paste a GitHub fine-grained token for ' + GH_REPO +
+      ' with Contents: read and write.\nIt is kept in this browser only and is never sent anywhere but api.github.com.', '');
+    t = (t || '').trim();
+    if (t) { try { localStorage.setItem(GH_KEY, t); } catch (e) {} }
+    return t;
+  }
+
+  function utf8B64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(out);
+  }
+
+  /* Same shape api/content.mjs writes, so a direct commit and a server commit
+     leave content.json identical. */
+  var KEY_RE = /^[a-z]{3,10}\.[a-z0-9]{1,12}$/i;
+  function sanitize(body) {
+    var out = { version: 1, copy: {}, settings: { snow: 1 } };
+    var src = body && body.copy;
+    if (src && typeof src === 'object') {
+      Object.keys(src).forEach(function (k) {
+        var v = src[k];
+        if (!KEY_RE.test(k) || typeof v !== 'string') return;
+        var trimmed = v.replace(/\r/g, '').slice(0, 900);
+        if (trimmed.trim()) out.copy[k] = trimmed;
+      });
+    }
+    var snow = body && body.settings && body.settings.snow;
+    if (typeof snow === 'number' && isFinite(snow)) {
+      out.settings.snow = Math.max(0, Math.min(1, snow));
+    }
+    out.updated = new Date().toISOString();
+    return out;
+  }
+
+  function gh(path, init) {
+    var headers = {
+      Authorization: 'Bearer ' + ghToken(),
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (init && init.headers) {
+      Object.keys(init.headers).forEach(function (k) { headers[k] = init.headers[k]; });
+    }
+    return fetch('https://api.github.com/repos/' + GH_REPO + '/' + path, {
+      method: (init && init.method) || 'GET',
+      headers: headers,
+      cache: 'no-store',
+      body: init && init.body
+    }).then(function (res) {
+      return res.text().then(function (text) {
+        var b;
+        try { b = text ? JSON.parse(text) : {}; } catch (e) { b = { message: text }; }
+        return { status: res.status, body: b };
+      });
+    });
+  }
+
+  function publishDirect(body) {
+    var token = ghToken() || askGhToken();
+    if (!token) {
+      note('<span class="err">Publishing from a files-only host needs a GitHub token in this browser. ' +
+        'Press <b>GitHub token</b> and paste one with Contents: read and write on ' + esc(GH_REPO) + '.</span>');
+      return Promise.resolve(null);
+    }
+    var next = sanitize(body);
+    var text = JSON.stringify(next, null, 2) + '\n';
+    return gh('contents/content.json?ref=' + encodeURIComponent(GH_BRANCH)).then(function (head) {
+      if (head.status !== 200 && head.status !== 404) {
+        throw new Error(head.body.message || ('GitHub read failed (' + head.status + ')'));
+      }
+      var put = {
+        message: 'content: update site copy from /admin',
+        content: utf8B64(text),
+        branch: GH_BRANCH
+      };
+      if (head.status === 200 && head.body.sha) put.sha = head.body.sha;
+      return gh('contents/content.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(put)
+      });
+    }).then(function (res) {
+      if (res.status === 409) {
+        throw new Error('content.json changed while you were editing. Reload the dashboard and re-apply.');
+      }
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('GitHub refused that token. It needs Contents: read and write on ' + GH_REPO + '.');
+      }
+      if (res.status !== 200 && res.status !== 201) {
+        throw new Error(res.body.message || ('GitHub rejected the commit (' + res.status + ')'));
+      }
+      localStorage.removeItem(DRAFT_KEY);
+      els.pubState.classList.remove('dirty');
+      els.pubStateText.textContent = 'Live · committed to GitHub';
+      note('Committed <b>' + Object.keys(next.copy).length + '</b> fields to GitHub' +
+        (res.body.commit ? ' — <b>' + esc(String(res.body.commit.sha).slice(0, 7)) + '</b>' : '') +
+        '. GitHub Pages serves the new content.json on the next load, usually within a minute.', true);
+      return res.body;
+    });
+  }
+
   function publish() {
     var body = payload();
     var bad = checkLinks(body.copy);
@@ -775,32 +919,34 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         cache: 'no-store',
         body: JSON.stringify(body)
+      }).then(function (res) {
+        var type = res.headers.get('content-type') || '';
+        if (res.status === 404 || type.indexOf('json') === -1) return { direct: true };
+        return res.json().catch(function () { return {}; }).then(function (b) {
+          return { status: res.status, body: b };
+        });
+      }, function () {
+        /* no endpoint to reach at all: the direct commit is the only way here */
+        return { direct: true };
       });
-    }).then(function (res) {
-      var type = res.headers.get('content-type') || '';
-      if (res.status === 404 || type.indexOf('json') === -1) {
-        note('This deployment only serves files, so <b>api/content</b> does not exist here. ' +
-          'Use <b>Download JSON</b> and commit it, or open the Vercel deployment.');
-        return null;
-      }
-      return res.json().catch(function () { return {}; }).then(function (b) {
-        if (res.status === 401) throw new Error('Session expired — sign in again.');
-        if (res.status === 403) throw new Error('This address is not the owner.');
-        if (res.status === 503) throw new Error(b.message || 'The publish endpoint is not configured.');
-        if (res.status === 409) throw new Error(b.message || 'content.json changed elsewhere. Reload and re-apply.');
-        if (!res.ok) throw new Error(b.message || ('Publish failed (' + res.status + ')'));
-        /* The draft has served its purpose: what it held is now published, and
-           leaving it behind would make the next visit report "draft restored"
-           over live content. The fields on screen already hold the published
-           values, so nothing is re-fetched here. */
-        localStorage.removeItem(DRAFT_KEY);
-        els.pubState.classList.remove('dirty');
-        els.pubStateText.textContent = 'Live · published just now';
-        note('Published <b>' + (b.keys || Object.keys(body.copy).length) + '</b> fields in one commit' +
-          (b.commit ? ' — <b>' + esc(String(b.commit).slice(0, 7)) + '</b>' : '') +
-          '. The page picks it up on the next load.', true);
-        return b;
-      });
+    }).then(function (r) {
+      if (r.direct) return publishDirect(body);
+      if (r.status === 401) throw new Error('Session expired — sign in again.');
+      if (r.status === 403) throw new Error('This address is not the owner.');
+      if (r.status === 503) throw new Error(r.body.message || 'The publish endpoint is not configured.');
+      if (r.status === 409) throw new Error(r.body.message || 'content.json changed elsewhere. Reload and re-apply.');
+      if (r.status !== 200) throw new Error(r.body.message || ('Publish failed (' + r.status + ')'));
+      /* The draft has served its purpose: what it held is now published, and
+         leaving it behind would make the next visit report "draft restored"
+         over live content. The fields on screen already hold the published
+         values, so nothing is re-fetched here. */
+      localStorage.removeItem(DRAFT_KEY);
+      els.pubState.classList.remove('dirty');
+      els.pubStateText.textContent = 'Live · published just now';
+      note('Published <b>' + (r.body.keys || Object.keys(body.copy).length) + '</b> fields in one commit' +
+        (r.body.commit ? ' — <b>' + esc(String(r.body.commit).slice(0, 7)) + '</b>' : '') +
+        '. The page picks it up on the next load.', true);
+      return r.body;
     }).catch(function (err) {
       note('<span class="err">' + esc(err && err.message ? err.message : 'Publish failed.') + '</span>');
     }).then(function () { els.publish.disabled = false; });
@@ -840,6 +986,28 @@
   els.userSearch.addEventListener('input', paintUsers);
   els.userSort.addEventListener('change', paintUsers);
   els.refresh.addEventListener('click', loadUsers);
+  els.acctRetry.addEventListener('click', function () {
+    els.acctGate.hidden = true;
+    els.acctLive.hidden = false;
+    loadUsers();
+  });
+
+  /* Where a files-only host gets its write access: one token, this browser. */
+  els.ghSetup.addEventListener('click', function () {
+    if (ghToken()) {
+      if (window.confirm('A GitHub token is saved in this browser.\n\nOK — replace it.\nCancel — forget it.')) {
+        if (!askGhToken()) note('<span class="err">No token saved.</span>');
+        else note('Token replaced. <b>Publish</b> now commits content.json to ' + esc(GH_REPO) + '.', true);
+      } else {
+        try { localStorage.removeItem(GH_KEY); } catch (e) {}
+        note('GitHub token removed from this browser.', true);
+      }
+      return;
+    }
+    if (!askGhToken()) return;
+    note('Token saved in this browser. <b>Publish</b> now commits content.json straight to ' +
+      esc(GH_REPO) + ', so the Content tab works here without a server.', true);
+  });
   els.export.addEventListener('click', function () {
     if (!data) return;
     var esc = function (v) {
